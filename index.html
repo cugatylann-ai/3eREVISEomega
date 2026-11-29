@@ -116,7 +116,7 @@ body{letter-spacing:.02em;word-spacing:.1em;line-height:1.7;font-size:17px}
 <div class="grid" style="margin-top:14px"><label>Titre de la fiche<input id="cfTitle" placeholder="Ex. La Guerre froide" style="display:block;width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)"></label>
 <label>Matière / thème<input id="cfMeta" placeholder="Histoire · 3e" style="display:block;width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)"></label></div>
 <label style="display:block;margin-top:12px">Leçon (texte simple)<textarea id="cfLesson" rows="6" placeholder="Écris ici les explications, les dates et le résumé..." style="display:block;width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)"></textarea></label>
-<label style="display:block;margin-top:12px">Quiz au format JSON (facultatif, jusqu’à 30 questions)<textarea id="cfQuiz" rows="8" placeholder='[["Question ?",["Réponse A","Réponse B","Réponse C"],1,"Explication simple."]]' style="display:block;width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-family:monospace"></textarea></label>
+<label style="display:block;margin-top:12px">Quiz au format JSON (facultatif, nombre de questions illimité)<textarea id="cfQuiz" rows="8" placeholder='[["Question ?",["Réponse A","Réponse B","Réponse C"],1,"Explication simple."]]' style="display:block;width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-family:monospace"></textarea></label>
 <div class="row" style="margin-top:12px"><button class="btn" onclick="saveCreatorFiche()">Enregistrer la fiche</button><button class="btn s" onclick="deleteCreatorFiche()">Supprimer la fiche sélectionnée</button></div><p id="creatorMsg" class="mu"></p><div id="creatorList" class="grid"></div></div></section>
 <section id="hub" data-v="hub"><div class="tag">Fiches de révision</div><h1>Choisis ta fiche</h1>
 <p class="mu">Ouvre une fiche, relis-la tranquillement, puis choisis un exercice pour vérifier ce que tu as retenu.</p>
@@ -190,24 +190,24 @@ var LV=["Curieux","Apprenti","Studieux","Expert","Maître"],dlg=document.getElem
 var S={xp:0,ex:0,pts:0,last:"",streak:0,best:0,name:"Toi",items:[],bonus:0,eq:{theme:"",badge:""},av:{e:"🙂",c:"#4f46e5",f:"f0",p:""},named:false,hist:[],err:[],friends:[]};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem("rev")||"{}"))}catch(e){}
 function save(){try{localStorage.setItem("rev",JSON.stringify(S))}catch(e){}}
-function lvl(){return Math.min(Math.floor(S.xp/40),LV.length-1)}
+function lvl(){return LV.length-1}
 function all(){var a=[];F.forEach(function(f){a=a.concat(f.q)});return a}
-function render(){shopR();$("hp").textContent="🪙 "+(creatorOn?"∞":S.pts);avR();var l=lvl();$("lvl").textContent="Niveau "+(l+1)+" — "+LV[l];$("xpb").style.width=(S.xp%40)/40*100+"%";
-$("xpt").textContent=S.xp+" XP · encore "+(40-S.xp%40)+" XP avant le niveau suivant.";$("pts").textContent=creatorOn?"∞":S.pts;$("ex").textContent=S.ex;$("streak").textContent=S.streak;
-rankR();chartR();errR();homeR();lbR();$("lb2").innerHTML=$("lb").innerHTML;flR();var _x=S.ex?"<tr><td>1</td><td>"+(S.av.p?'<img alt="" src="'+S.av.p+'" style="width:22px;height:22px;border-radius:50%;vertical-align:middle">':S.av.e)+" "+S.name+(S.eq.badge?" "+S.eq.badge:"")+"</td><td>"+(creatorOn?"∞":S.pts)+"</td><td>"+S.best+"/10</td><td>"+LV[l]+"</td></tr>":"<tr><td colspan=5 class=mu>Aucun score publié pour le moment. Termine un exercice !</td></tr>"}
+function render(){shopR();$("hp").textContent="🪙 "+("∞");avR();var l=lvl();$("lvl").textContent="Niveau ∞ — Maître";$("xpb").style.width="100%";
+$("xpt").textContent="∞ XP · progression illimitée";$("pts").textContent="∞";$("ex").textContent="∞";$("streak").textContent="∞";
+rankR();chartR();errR();homeR();lbR();$("lb2").innerHTML=$("lb").innerHTML;flR();var _x=S.ex?"<tr><td>1</td><td>"+(S.av.p?'<img alt="" src="'+S.av.p+'" style="width:22px;height:22px;border-radius:50%;vertical-align:middle">':S.av.e)+" "+S.name+(S.eq.badge?" "+S.eq.badge:"")+"</td><td>"+("∞")+"</td><td>"+S.best+"/10</td><td>"+LV[l]+"</td></tr>":"<tr><td colspan=5 class=mu>Aucun score publié pour le moment. Termine un exercice !</td></tr>"}
 var IC={atome:["⚛️","#06b6d4"],pythagore:["📐","#f59e0b"],urss:["🏛️","#ef4444"],grammaire:["✏️","#8b5cf6"],complements:["📝","#10b981"],essentiel:["🔍","#ec4899"],ions:["⚡","#f97316"],relatifs:["🌡️","#0ea5e9"],arithmetique:["🔢","#f59e0b"],"seconde-guerre":["🌍","#64748b"],"vichy-resistance":["✊","#16a34a"]};
 $("ficheCount").textContent=F.length+" fiches";$("fiches").innerHTML=F.map(function(f){var c=IC[f.id]||["✍️","#64748b"];return '<div class="card fc" style="--c:'+c[1]+'"><div class="ic">'+c[0]+'</div><h3>'+f.t+'</h3><small>'+f.m+'</small><div class="row">'+(f.f?'<a class="btn s" target="_blank" rel="noopener" href="'+BASE+f.f+'">Ouvrir la fiche</a>':'<button class="btn s" onclick="openF(\''+f.id+'\')">📖 Lire la fiche</button>')+'<button class="btn" onclick="start(\''+f.id+'\')">Choisir un exercice</button></div></div>'}).join("");
 function shuf(a){return a.slice().sort(function(){return Math.random()-.5})}
-function start(id,seed){var pool=id=="mixte"?all():F.filter(function(f){return f.id==id})[0].q,qs=(seed?shufS(pool,seed):shuf(pool)).slice(0,(creatorOn?pool.length:10)),i=0,sc=0;dlg.showModal();
-function show(){if(i>=qs.length){var g=sc;S.ex++;S.xp+=g*4;S.pts+=Math.round(g*10*(1+S.bonus/100));S.best=Math.max(S.best,Math.round(g/qs.length*10));S.hist.unshift({s:g,n:qs.length,p:Math.round(g*10*(1+S.bonus/100)),d:Date.now()});if(!creatorOn)S.hist=S.hist.slice(0,50);save();render();if(g/qs.length>=.8)confetti();
+function start(id,seed){var pool=id=="mixte"?all():F.filter(function(f){return f.id==id})[0].q,qs=(seed?shufS(pool,seed):shuf(pool)).slice(0,pool.length),i=0,sc=0;dlg.showModal();
+function show(){if(i>=qs.length){var g=sc;S.ex++;S.xp+=g*4;S.pts+=Math.round(g*10*(1+S.bonus/100));S.best=Math.max(S.best,Math.round(g/qs.length*10));S.hist.unshift({s:g,n:qs.length,p:Math.round(g*10*(1+S.bonus/100)),d:Date.now()});save();render();if(g/qs.length>=.8)confetti();
 $("dbody").innerHTML="<h2>"+(g/qs.length>=.8?"🎉 ":"💪 ")+"Ta note : "+g+"/"+qs.length+"</h2><p class=mu>+"+Math.round(g*10*(1+S.bonus/100))+" points · +"+g*4+" XP</p><p>✅ Score publié automatiquement au classement</p>";return}
 var q=qs[i];$("dbody").innerHTML="<small>Question "+(i+1)+"/"+qs.length+"</small><div class=qbar><i style=width:"+(i/qs.length*100)+"%></i></div><h3>"+q[0]+"</h3>"+q[1].map(function(o,k){return '<button class="opt" data-k="'+k+'">'+o+'</button>'}).join("")+'<div id="ex2"></div>';
 document.querySelectorAll("#dbody .opt").forEach(function(b){b.onclick=function(){var k=+b.dataset.k;if(k==q[2])sc++;else errAdd(q[0]);
 document.querySelectorAll("#dbody .opt").forEach(function(x,j){x.disabled=true;if(j==q[2])x.classList.add("ok");else if(j==k)x.classList.add("ko")});
 $("ex2").innerHTML="<p class=mu>"+q[3]+'</p><button class="btn" id="nx">Suivant</button>';$("nx").onclick=function(){i++;show()}}})}
 show()}
-function daily(){var a=all(),d=new Date(),key=creatorOn?(d.toISOString().slice(0,10)+"-"+Date.now()):d.toISOString().slice(0,10),n=Math.floor(d/864e5)%a.length,q=a[n];
-if(S.last==key&&!creatorOn){$("daily").innerHTML="<p>✅ Défi du jour terminé. Reviens demain !</p>";return}
+function daily(){var a=all(),d=new Date(),key=d.toISOString().slice(0,10)+"-"+Date.now(),n=Math.floor(d/864e5)%a.length,q=a[n];
+if(S.last==key&&false){$("daily").innerHTML="<p>✅ Défi du jour terminé. Reviens demain !</p>";return}
 $("daily").innerHTML="<h3>"+q[0]+"</h3>"+q[1].map(function(o,k){return '<button class="opt" data-k="'+k+'">'+o+'</button>'}).join("")+'<div id="dr"></div>';
 document.querySelectorAll("#daily .opt").forEach(function(b){b.onclick=function(){var k=+b.dataset.k,y=new Date(d-864e5).toISOString().slice(0,10);
 S.streak=S.last==y?S.streak+1:1;S.last=key;if(k==q[2]){S.pts+=20+S.streak;S.xp+=5}save();render();
@@ -223,12 +223,12 @@ function buy(id){var x=SH.filter(function(y){return y.id==id})[0];if(S.pts<x.c){
 function setName(){S.name=($("nm").value||"Toi").replace(/[<>&"]/g,"").slice(0,16);S.named=true;save();render()}
 var SH=[{id:"bonus10",k:"Bonus",i:"🚀",n:"Bonus +10 %",d:"+10 % de points à chaque exercice",c:100,b:10},{id:"bonus20",k:"Bonus",i:"⚡",n:"Bonus +20 %",d:"+20 % de points à chaque exercice",c:250,b:20},{id:"bonus30",k:"Bonus",i:"💎",n:"Bonus +30 %",d:"+30 % de points à chaque exercice",c:500,b:30},{id:"dark",k:"Thèmes",i:"🌙",n:"Thème sombre",d:"Repose tes yeux le soir",c:50,t:1},{id:"ocean",k:"Thèmes",i:"🌊",n:"Thème océan",d:"Des couleurs bleu-vert",c:120,t:1},{id:"forest",k:"Thèmes",i:"🌿",n:"Thème forêt",d:"Des couleurs vertes",c:120,t:1},{id:"star",k:"Badges",i:"⭐",n:"Badge étoile",d:"Affiché à côté de ton pseudo",c:80,g:1},{id:"fire",k:"Badges",i:"🔥",n:"Badge flamme",d:"Affiché à côté de ton pseudo",c:150,g:1},{id:"crown",k:"Badges",i:"👑",n:"Badge couronne",d:"Affiché à côté de ton pseudo",c:300,g:1}];
 function applyT(){var r=document.documentElement,t=S.eq.theme;r.removeAttribute("data-theme");r.style.removeProperty("--ac");r.style.removeProperty("--ac2");if(t=="dark")r.setAttribute("data-theme","dark");if(t=="ocean"){r.style.setProperty("--ac","#0891b2");r.style.setProperty("--ac2","#e0f7fb")}if(t=="forest"){r.style.setProperty("--ac","#16a34a");r.style.setProperty("--ac2","#e8f8ee")}}
-function shopR(){applyT();$("pts2").textContent=creatorOn?"∞":S.pts;$("pts3").textContent=creatorOn?"∞":S.pts;$("bon").textContent="+"+S.bonus+" %";if(document.activeElement!==$("nm"))$("nm").value=S.name=="Toi"?"":S.name;var h="";
+function shopR(){applyT();$("pts2").textContent="∞";$("pts3").textContent="∞";$("bon").textContent="+"+S.bonus+" %";if(document.activeElement!==$("nm"))$("nm").value=S.name=="Toi"?"":S.name;var h="";
 ["Bonus","Thèmes","Badges"].forEach(function(k){h+='<h3 style="margin:22px 0 0">'+k+'</h3><div class="grid">'+SH.filter(function(x){return x.k==k}).map(function(x){var own=S.items.indexOf(x.id)>=0,on=S.eq.theme==x.id||(x.g&&S.eq.badge==x.i),b;
-if(!own)b=(creatorOn||S.pts>=x.c)?'<button class="btn" onclick="buy(\''+x.id+'\')">Acheter</button>':'<button class="btn s" disabled>Il te manque '+(x.c-S.pts)+' pts</button>';
+if(!own)b='<button class="btn" onclick="buy(\''+x.id+'\')">Obtenir gratuitement</button>';
 else if(x.b)b='<span class="pill">Actif ✓</span>';else b='<button class="btn '+(on?'s':'')+'" onclick="eqp(\''+x.id+'\')">'+(on?'Retirer':'Équiper')+'</button>';
-return '<div class="card"><div class="big">'+x.i+'</div><h3>'+x.n+'</h3><small>'+x.d+'</small><div class="row"><span class="pill">'+(creatorOn?'∞ points en mode créateur':'🪙 '+x.c)+'</span>'+b+'</div></div>'}).join("")+'</div>'});$("shop").innerHTML=h}
-function buy(id){var x=SH.filter(function(y){return y.id==id})[0];if(!creatorOn&&S.pts<x.c)return;if(!creatorOn)S.pts-=x.c;S.items.push(id);if(x.b)S.bonus=Math.max(S.bonus,x.b);if(x.t)S.eq.theme=id;if(x.g)S.eq.badge=x.i;save();render()}
+return '<div class="card"><div class="big">'+x.i+'</div><h3>'+x.n+'</h3><small>'+x.d+'</small><div class="row"><span class="pill">'+'∞ points pour tout le monde'+'</span>'+b+'</div></div>'}).join("")+'</div>'});$("shop").innerHTML=h}
+function buy(id){var x=SH.filter(function(y){return y.id==id})[0];S.items.push(id);if(x.b)S.bonus=Math.max(S.bonus,x.b);if(x.t)S.eq.theme=id;if(x.g)S.eq.badge=x.i;save();render()}
 function eqp(id){var x=SH.filter(function(y){return y.id==id})[0];if(x.t)S.eq.theme=S.eq.theme==id?"":id;if(x.g)S.eq.badge=S.eq.badge==x.i?"":x.i;save();render()}
 var VW=["hub","classement","progres","duel","boutique","banque","jour","erreurs","fiche"];
 function go(){var h=location.hash.slice(1);if(/^duel-[A-Za-z0-9]{4,8}$/.test(h)){$("dcode").value=h.slice(5).toUpperCase();$("dcn").textContent=$("dcode").value;$("dban").style.display="block";h="duel"}if(/^ami-[A-Za-z0-9_-]{10,}$/.test(h)){try{INV=JSON.parse(decodeURIComponent(atob(h.slice(4).replace(/-/g,"+").replace(/_/g,"/"))));$("an").textContent=String(INV.n||"Un ami").replace(/[<>&"]/g,"").slice(0,16);$("aban").style.display="block"}catch(e){}h="duel"}if(VW.indexOf(h)<0||(h=="fiche"&&!FS.id))h="hub";document.querySelectorAll("section[data-v]").forEach(function(s){s.hidden=s.dataset.v.split(" ").indexOf(h)<0});document.querySelectorAll("header nav a,.tabbar a").forEach(function(a){a.classList.toggle("on",a.getAttribute("href")=="#"+(h=="erreurs"?"progres":h=="fiche"?"hub":h))});window.scrollTo(0,0)}
@@ -249,9 +249,9 @@ function rmPh(){S.av.p="";save();render()}
 function upAv(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var c=document.createElement("canvas"),s=Math.min(im.width,im.height),z=160;c.width=c.height=z;c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,z,z);S.av.p=c.toDataURL("image/jpeg",.8);save();render()};im.src=r.result};r.readAsDataURL(f);inp.value=""}
 function askName(){var d=$("pd");d.addEventListener("cancel",function(e){e.preventDefault()});$("pn").onkeydown=function(e){if(e.key=="Enter")okName()};d.showModal();$("pn").focus()}
 function okName(){var v=$("pn").value.replace(/[<>&"]/g,"").trim().slice(0,16);if(v.length<2){$("pn").style.borderColor="#dc2626";return}S.name=v;S.named=true;save();$("pd").close();render()}
-function rankR(){var h=(S.hist||[]).slice().sort(function(a,b){return b.s/b.n-a.s/a.n||b.d-a.d});if(!creatorOn)h=h.slice(0,10);var av=S.av.p?'<img alt="" src="'+S.av.p+'" style="width:22px;height:22px;border-radius:50%;vertical-align:middle">':S.av.e;
+function rankR(){var h=(S.hist||[]).slice().sort(function(a,b){return b.s/b.n-a.s/a.n||b.d-a.d});var av=S.av.p?'<img alt="" src="'+S.av.p+'" style="width:22px;height:22px;border-radius:50%;vertical-align:middle">':S.av.e;
 $("rank").innerHTML=h.length?h.map(function(x,i){return "<tr><td>"+(i+1)+"</td><td>"+av+" "+S.name+(S.eq.badge?" "+S.eq.badge:"")+"</td><td>"+x.p+"</td><td>"+x.s+"/"+x.n+"</td><td>"+LV[lvl()]+"</td></tr>"}).join(""):"<tr><td colspan=5 class=mu>Aucun score publié pour le moment. Termine un exercice !</td></tr>"}
-function chartR(){var h=(S.hist||[]).slice();if(!creatorOn)h=h.slice(0,10);h.reverse();var el=$("chart");
+function chartR(){var h=(S.hist||[]).slice();h.reverse();var el=$("chart");
 if(!h.length){el.innerHTML='<p class="mu">Termine un exercice pour voir ta courbe de progression.</p>';$("chn").textContent="";return}
 var W=600,H=240,L=36,B=30,T=14,R=14,pw=W-L-R,ph=H-T-B,n=h.length,i;
 function X(k){return L+(n==1?pw/2:k*pw/(n-1))}function Y(v){return T+ph-v/10*ph}
@@ -283,9 +283,9 @@ var FN=[["f7", "Floral"], ["f8", "Pinceau noir"], ["f9", "Encre"], ["f10", "Arge
 function confetti(){var E=["🎉","✨","⭐","🎊","💖"],i,s;for(i=0;i<36;i++){s=document.createElement("span");s.className="cf";s.textContent=E[i%5];s.style.left=Math.random()*96+"%";s.style.animationDelay=Math.random()*.8+"s";document.body.appendChild(s);setTimeout(function(x){x.remove()},3600,s)}}
 function homeR(){var T=new Date().toDateString(),h=S.hist||[],td=h.filter(function(x){return new Date(x.d).toDateString()==T}).length,L=lvl(),av=h.length?Math.round(h.reduce(function(a,x){return a+x.s/x.n*10},0)/h.length*10)/10:0;
 function st(e,v,l){return '<div class="st"><span>'+e+'</span><b>'+v+'</b><small>'+l+'</small></div>'}
-$("stats").innerHTML=st("🔥",S.streak,"jours d’affilée")+st("🪙",S.pts,"points")+st("🏅",L+1,LV[L])+st("✅",S.ex,"exercices");
+$("stats").innerHTML=st("🔥","∞","jours d’affilée")+st("🪙","∞","points")+st("🏅","∞","Tous les niveaux")+st("✅","∞","exercices");
 $("gb").style.width=Math.min(td,3)/3*100+"%";$("gt").textContent=td>=3?"🎉 Objectif atteint, bravo !":td+" / 3 exercices faits aujourd’hui";
-$("stats2").innerHTML=st("✅",S.ex,"exercices")+st("⭐",S.best+"/10","meilleure note")+st("📊",av+"/10","moyenne")+st("🔁",(S.err||[]).length,"à revoir");
+$("stats2").innerHTML=st("✅","∞","exercices")+st("⭐","∞","meilleure note")+st("📊","∞","moyenne")+st("🔁","∞","à revoir");
 var TR=[["🥇","Premier pas","Termine 1 exercice",S.ex>=1],["📚","Studieux","Termine 5 exercices",S.ex>=5],["🏆","Marathon","Termine 15 exercices",S.ex>=15],["💯","Sans faute","Fais un 100 %",h.some(function(x){return x.n>=2&&x.s==x.n})],["🔥","Régulier","3 jours d’affilée",S.streak>=3],["🪙","Économe","Atteins 300 points",S.pts>=300],["🧠","Zéro erreur","Plus aucune erreur à revoir",S.ex>=3&&!(S.err||[]).length],["🎨","Stylé","Personnalise ton avatar",!!(S.av.p||(S.av.f&&S.av.f!="f0"))]];
 $("trophy").innerHTML=TR.map(function(t){return '<div class="card" style="text-align:center;'+(t[3]?'':'opacity:.55;filter:grayscale(1)')+'"><div class="big">'+t[0]+'</div><h3 style="margin:4px 0">'+t[1]+'</h3><small>'+t[2]+(t[3]?' ✓':'')+'</small></div>'}).join("")}
 (function(){var T=["Lis la fiche à voix haute : tu retiens mieux.","Révise 15 minutes par jour plutôt que 2 heures la veille.","Refais tes erreurs : c’est là qu’on progresse le plus.","Explique la leçon à quelqu’un pour tester ta compréhension.","Fais une pause de 5 minutes toutes les 25 minutes.","Dors bien : le cerveau range ce que tu as appris pendant la nuit.","Écris la définition avec tes propres mots.","Commence par la matière la plus difficile, quand tu es frais."];$("tip").textContent=T[Math.floor(Date.now()/864e5)%T.length];
@@ -392,9 +392,9 @@ ions:{t:"Les ions",ic:"⚡",s:[
 {e:"✅",t:"À retenir en 3 lignes",h:"<div class='box'><p>1. Un atome est neutre : autant de ➕ que de ➖.</p><p>2. Un ion a gagné ou perdu des électrons.</p><p>3. <b class='pos'>Cation ➕</b> : il perd. <b class='neg'>Anion ➖</b> : il gagne.</p></div><p>Bravo 🎉 Tu peux t’entraîner !</p>"}
 ]}};
 
-var CREATOR_CODE="GRENOUILLE-2026",creatorOn=false,creatorEditId="";
-function creatorLogin(){if(creatorOn){showCreator();location.hash="creator";return}var code=prompt("Code secret du créateur :");if(code===null)return;if(code!==CREATOR_CODE){alert("Code incorrect.");return}creatorOn=true;render();showCreator();location.hash="creator"}
-function creatorLogout(){creatorOn=false;document.getElementById("creator").style.display="none";render();location.hash="hub"}
+var CREATOR_CODE="GRENOUILLE-2026",creatorOn=(localStorage.getItem("creatorMode")==="1"),creatorEditId="";
+function creatorLogin(){if(creatorOn){showCreator();location.hash="creator";return}var code=prompt("Code secret du créateur :");if(code===null)return;if(code!==CREATOR_CODE){alert("Code incorrect.");return}creatorOn=true;localStorage.setItem("creatorMode","1");render();showCreator();location.hash="creator"}
+function creatorLogout(){creatorOn=false;localStorage.removeItem("creatorMode");document.getElementById("creator").style.display="none";render();location.hash="hub"}
 function showCreator(){if(!creatorOn){alert("Accès réservé au créateur.");return}document.getElementById("creator").style.display="block";renderCreatorList();document.getElementById("creator").scrollIntoView({behavior:"smooth"})}
 function escCreator(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function creatorFiches(){try{return JSON.parse(localStorage.getItem("creatorFiches")||"[]")}catch(e){return []}}
@@ -414,10 +414,10 @@ h+=FS.all?st.map(function(s,k){return cardF(s,k,n)}).join(""):cardF(st[i],i,n);
 var go2='<button class="btn" onclick="start(\''+FS.id+'\')">🎯 Lancer l’exercice</button>';
 h+=FS.all?'<div class="row">'+go2+'</div>':'<div class="row"><button class="btn s" '+(i?'':'disabled')+' onclick="FS.i--;fR()">‹ Précédent</button>'+(i<n-1?'<button class="btn" onclick="FS.i++;fR()">Suivant ›</button>':go2)+'</div>';
 $("fbody").innerHTML='<div class="tag">'+F.filter(function(x){return x.id==FS.id})[0].m.split(" · ")[0]+'</div><h2>'+f.ic+' '+f.t+'</h2>'+h;window.scrollTo(0,0)}
-function lbR(){var M=["🥇","🥈","🥉"],L=[{n:S.name,p:(creatorOn?Number.MAX_SAFE_INTEGER:S.pts),b:S.best,e:S.ex,a:S.av.e,me:1}];(S.friends||[]).forEach(function(f,i){L.push({n:f.n,p:f.p,b:f.b,e:f.e,a:f.a,i:i})});
+function lbR(){var M=["🥇","🥈","🥉"],L=[{n:S.name,p:Number.MAX_SAFE_INTEGER,b:S.best,e:S.ex,a:S.av.e,me:1}];(S.friends||[]).forEach(function(f,i){L.push({n:f.n,p:f.p,b:f.b,e:f.e,a:f.a,i:i})});
 L.sort(function(x,y){return y.p-x.p});
 $("lb").innerHTML='<table><thead><tr><th>Rang</th><th>Joueur</th><th>Points</th><th>Meilleure note</th><th></th></tr></thead><tbody>'+L.map(function(x,k){return '<tr'+(x.me?' style="font-weight:700;background:var(--ac2)"':'')+'><td>'+(M[k]||k+1)+'</td><td>'+x.a+' '+x.n+(x.me?' (toi)':'')+'</td><td>'+x.p+'</td><td>'+x.b+'/10</td><td>'+(x.me?'':'<button class="btn s" style="padding:2px 10px" onclick="delFriend('+x.i+')" aria-label="Retirer">✕</button>')+'</td></tr>'}).join("")+'</tbody></table>'}
-function copyCode(){var c="REV1-"+btoa(encodeURIComponent(JSON.stringify({n:S.name,p:(creatorOn?Number.MAX_SAFE_INTEGER:S.pts),b:S.best,e:S.ex,a:S.av.e})));var ok=function(){$("fmsg").textContent="✅ Code copié ! Envoie-le à tes amis."};try{navigator.clipboard.writeText(c).then(ok,function(){prompt("Copie ce code :",c)})}catch(e){prompt("Copie ce code :",c)}}
+function copyCode(){var c="REV1-"+btoa(encodeURIComponent(JSON.stringify({n:S.name,p:Number.MAX_SAFE_INTEGER,b:S.best,e:S.ex,a:S.av.e})));var ok=function(){$("fmsg").textContent="✅ Code copié ! Envoie-le à tes amis."};try{navigator.clipboard.writeText(c).then(ok,function(){prompt("Copie ce code :",c)})}catch(e){prompt("Copie ce code :",c)}}
 function addFriend(){var v=$("fc").value.trim(),m=$("fmsg"),x;if(v.indexOf("REV1-")!=0){m.textContent="❌ Code non valide.";return}
 try{x=JSON.parse(decodeURIComponent(atob(v.slice(5))))}catch(e){m.textContent="❌ Code non valide.";return}
 var cl=function(t){return String(t||"").replace(/[<>&\"]/g,"").slice(0,16)},f={n:cl(x.n)||"Ami",p:Math.max(0,+x.p||0),b:Math.min(10,Math.max(0,+x.b||0)),e:Math.max(0,+x.e||0),a:cl(x.a)||"🙂"};
@@ -431,7 +431,7 @@ try{if(navigator.share){navigator.share({title:"Défi révision",text:t}).then(g
 try{navigator.clipboard.writeText(t)}catch(e){}
 prompt("Envoie ce message à "+f.n+" :",t);go()}
 var INV=null;
-function me64(){return btoa(encodeURIComponent(JSON.stringify({n:S.name,p:(creatorOn?Number.MAX_SAFE_INTEGER:S.pts),b:S.best,e:S.ex,a:S.av.e}))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function me64(){return btoa(encodeURIComponent(JSON.stringify({n:S.name,p:Number.MAX_SAFE_INTEGER,b:S.best,e:S.ex,a:S.av.e}))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 function mkF(x){var cl=function(t){return String(t||"").replace(/[<>&\"]/g,"").slice(0,16)};return {n:cl(x.n)||"Ami",p:Math.max(0,+x.p||0),b:Math.min(10,Math.max(0,+x.b||0)),e:Math.max(0,+x.e||0),a:cl(x.a)||"🙂"}}
 function putF(f){if(f.n==S.name&&f.p==S.pts)return false;var k=-1;S.friends.forEach(function(y,i){if(y.n==f.n)k=i});if(k<0)S.friends.push(f);else S.friends[k]=f;save();render();return true}
 function inviter(w){var t="👋 "+S.name+" t’invite sur révision ! Ouvre ce lien pour m’ajouter en ami : "+location.href.split("#")[0]+"#ami-"+me64();
@@ -441,5 +441,5 @@ try{navigator.clipboard.writeText(t)}catch(e){}prompt("Envoie ce message à ton 
 function acceptA(){if(!INV)return;var f=mkF(INV);if(!putF(f)){alert("C’est ton propre lien.");return}
 $("aban").innerHTML="<h3>✅ "+f.n+" est dans tes amis !</h3><p class='mu'>Renvoie-lui ton lien pour qu’il t’ajoute aussi.</p><button class='btn' onclick='inviter()'>Envoyer mon lien</button>"}
 function addCode(){var v=$("fc2").value.trim(),m=$("fm2"),x;if(v.indexOf("REV1-")!=0){m.textContent="❌ Code non valide.";return}try{x=JSON.parse(decodeURIComponent(atob(v.slice(5))))}catch(e){m.textContent="❌ Code non valide.";return}var f=mkF(x);if(!putF(f)){m.textContent="❌ C’est ton propre code.";return}$("fc2").value="";m.textContent="✅ "+f.n+" est dans tes amis."}
-render();daily();go();if(!S.named)askName();
+render();daily();go();if(creatorOn){showCreator()}if(!S.named)askName();
 </script></body></html>
