@@ -68,6 +68,12 @@ body{background:radial-gradient(1000px 400px at 80% -10%,var(--ac2),transparent)
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) body{background:linear-gradient(160deg,#ffe3f1,#fff1c9 30%,#d9f1ff 65%,#e7deff) fixed}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:linear-gradient(160deg,#1b1646,#2c1150 50%,#0c2c4d) fixed}}
 :root[data-theme="dark"] body{background:linear-gradient(160deg,#1b1646,#2c1150 50%,#0c2c4d) fixed}
+
+/* Correctif visuel : cartes et champs toujours opaques, même si color-mix() n’est pas pris en charge. */
+.card,.fc,.fcard,.st,dialog{background:var(--card) !important;}
+.opt,input,textarea,select{background-color:var(--card);color:var(--tx);}
+.tag,.chip,.pill{background-color:var(--ac2);}
+.card{border-color:var(--bd);}
 header{background:linear-gradient(90deg,#4f46e5,#9333ea 55%,#ec4899);border:0;box-shadow:0 4px 18px rgba(147,51,234,.35)}
 header b,header a{color:#fff}header b{font-size:22px}header a.on{color:#fff;border-bottom:3px solid #fde047}
 header .chip{background:rgba(255,255,255,.22);color:#fff}header .btn{background:#fff;color:#4f46e5;box-shadow:none}
@@ -189,12 +195,20 @@ var F=[{id:"atome",t:"Atome composition",m:"Physique-chimie · Fiche intégrée 
 var LV=["Curieux","Apprenti","Studieux","Expert","Maître"],dlg=document.getElementById("dlg"),$=function(i){return document.getElementById(i)};
 var S={xp:0,ex:0,pts:0,last:"",streak:0,best:0,name:"Toi",items:[],bonus:0,eq:{theme:"",badge:""},av:{e:"🙂",c:"#4f46e5",f:"f0",p:""},named:false,hist:[],err:[],friends:[]};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem("rev")||"{}"))}catch(e){}
-function save(){try{localStorage.setItem("rev",JSON.stringify(S))}catch(e){}}
-function lvl(){return LV.length-1}
+// Correction v3 : réinitialisation unique du solde corrompu et plafonnement des points.
+var POINTS_RESET_KEY="rev_points_reset_v3";
+if(!localStorage.getItem(POINTS_RESET_KEY)){
+  S.pts=0;
+  try{localStorage.setItem(POINTS_RESET_KEY,"1")}catch(e){}
+}
+function cleanPoints(v){var n=Number(v);if(!Number.isFinite(n)||n<0)return 0;return Math.min(10000000,Math.floor(n));}
+S.pts=cleanPoints(S.pts);S.xp=Math.max(0,Number.isFinite(Number(S.xp))?Number(S.xp):0);S.ex=Math.max(0,Number.isFinite(Number(S.ex))?Number(S.ex):0);S.streak=Math.max(0,Number.isFinite(Number(S.streak))?Number(S.streak):0);
+function save(){S.pts=cleanPoints(S.pts);try{localStorage.setItem("rev",JSON.stringify(S))}catch(e){}}
+function lvl(){var x=Math.max(0,Number(S.xp)||0);return Math.min(LV.length-1,Math.floor(Math.sqrt(x/100)))}
 function all(){var a=[];F.forEach(function(f){a=a.concat(f.q)});return a}
-function render(){shopR();$("hp").textContent="🪙 "+("∞");avR();var l=lvl();$("lvl").textContent="Niveau ∞ — Maître";$("xpb").style.width="100%";
-$("xpt").textContent="∞ XP · progression illimitée";$("pts").textContent="∞";$("ex").textContent="∞";$("streak").textContent="∞";
-rankR();chartR();errR();homeR();lbR();$("lb2").innerHTML=$("lb").innerHTML;flR();var _x=S.ex?"<tr><td>1</td><td>"+(S.av.p?'<img alt="" src="'+S.av.p+'" style="width:22px;height:22px;border-radius:50%;vertical-align:middle">':S.av.e)+" "+S.name+(S.eq.badge?" "+S.eq.badge:"")+"</td><td>"+("∞")+"</td><td>"+S.best+"/10</td><td>"+LV[l]+"</td></tr>":"<tr><td colspan=5 class=mu>Aucun score publié pour le moment. Termine un exercice !</td></tr>"}
+function render(){S.pts=cleanPoints(S.pts);shopR();$("hp").textContent="🪙 "+(Number(S.pts)||0).toLocaleString("fr-FR");avR();var l=lvl();$("lvl").textContent="Niveau "+(l+1)+" — "+LV[l];$("xpb").style.width=Math.min(100,(Math.max(0,Number(S.xp)||0)%100)/100*100)+"%";
+$("xpt").textContent=(Number(S.xp)||0).toLocaleString("fr-FR")+" XP";$("pts").textContent=(Number(S.pts)||0).toLocaleString("fr-FR");$("ex").textContent=Number(S.ex)||0;$("streak").textContent=Number(S.streak)||0;
+rankR();chartR();errR();homeR();lbR();$("lb2").innerHTML=$("lb").innerHTML;flR();var _x=S.ex?"<tr><td>1</td><td>"+(S.av.p?'<img alt="" src="'+S.av.p+'" style="width:22px;height:22px;border-radius:50%;vertical-align:middle">':S.av.e)+" "+S.name+(S.eq.badge?" "+S.eq.badge:"")+"</td><td>"+(Number(S.pts)||0)+"</td><td>"+S.best+"/10</td><td>"+LV[l]+"</td></tr>":"<tr><td colspan=5 class=mu>Aucun score publié pour le moment. Termine un exercice !</td></tr>"}
 var IC={atome:["⚛️","#06b6d4"],pythagore:["📐","#f59e0b"],urss:["🏛️","#ef4444"],grammaire:["✏️","#8b5cf6"],complements:["📝","#10b981"],essentiel:["🔍","#ec4899"],ions:["⚡","#f97316"],relatifs:["🌡️","#0ea5e9"],arithmetique:["🔢","#f59e0b"],"seconde-guerre":["🌍","#64748b"],"vichy-resistance":["✊","#16a34a"]};
 $("ficheCount").textContent=F.length+" fiches";$("fiches").innerHTML=F.map(function(f){var c=IC[f.id]||["✍️","#64748b"];return '<div class="card fc" style="--c:'+c[1]+'"><div class="ic">'+c[0]+'</div><h3>'+f.t+'</h3><small>'+f.m+'</small><div class="row">'+(f.f?'<a class="btn s" target="_blank" rel="noopener" href="'+BASE+f.f+'">Ouvrir la fiche</a>':'<button class="btn s" onclick="openF(\''+f.id+'\')">📖 Lire la fiche</button>')+'<button class="btn" onclick="start(\''+f.id+'\')">Choisir un exercice</button></div></div>'}).join("");
 function shuf(a){return a.slice().sort(function(){return Math.random()-.5})}
@@ -221,14 +235,15 @@ function shopR(){$("pts2").textContent=S.pts;$("bon").textContent="+"+S.bonus+" 
 $("shop").innerHTML=SH.map(function(x){var own=S.items.indexOf(x.id)>=0;return '<div class="card"><h3>'+x.n+'</h3><small>'+x.c+' points</small><div class="row">'+(own?'<span class="pill">Acheté ✓</span>':'<button class="btn" onclick="buy(\''+x.id+'\')">Acheter</button>')+'</div></div>'}).join("")}
 function buy(id){var x=SH.filter(function(y){return y.id==id})[0];if(S.pts<x.c){alert("Pas assez de points.");return}S.pts-=x.c;S.items.push(id);if(id=="bonus10")S.bonus=Math.max(S.bonus,10);if(id=="bonus20")S.bonus=20;save();render()}
 function setName(){S.name=($("nm").value||"Toi").replace(/[<>&"]/g,"").slice(0,16);S.named=true;save();render()}
-var SH=[{id:"bonus10",k:"Bonus",i:"🚀",n:"Bonus +10 %",d:"+10 % de points à chaque exercice",c:100,b:10},{id:"bonus20",k:"Bonus",i:"⚡",n:"Bonus +20 %",d:"+20 % de points à chaque exercice",c:250,b:20},{id:"bonus30",k:"Bonus",i:"💎",n:"Bonus +30 %",d:"+30 % de points à chaque exercice",c:500,b:30},{id:"dark",k:"Thèmes",i:"🌙",n:"Thème sombre",d:"Repose tes yeux le soir",c:50,t:1},{id:"ocean",k:"Thèmes",i:"🌊",n:"Thème océan",d:"Des couleurs bleu-vert",c:120,t:1},{id:"forest",k:"Thèmes",i:"🌿",n:"Thème forêt",d:"Des couleurs vertes",c:120,t:1},{id:"star",k:"Badges",i:"⭐",n:"Badge étoile",d:"Affiché à côté de ton pseudo",c:80,g:1},{id:"fire",k:"Badges",i:"🔥",n:"Badge flamme",d:"Affiché à côté de ton pseudo",c:150,g:1},{id:"crown",k:"Badges",i:"👑",n:"Badge couronne",d:"Affiché à côté de ton pseudo",c:300,g:1}];
+var SH=[{id:"bonus10",k:"Bonus",i:"🚀",n:"Bonus +10 %",d:"+10 % de points à chaque exercice",c:100,b:10},{id:"bonus20",k:"Bonus",i:"⚡",n:"Bonus +20 %",d:"+20 % de points à chaque exercice",c:250,b:20},{id:"bonus30",k:"Bonus",i:"💎",n:"Bonus +30 %",d:"+30 % de points à chaque exercice",c:500,b:30},{id:"dark",k:"Thèmes",i:"🌙",n:"Thème sombre",d:"Repose tes yeux le soir",c:50,t:1},{id:"ocean",k:"Thèmes",i:"🌊",n:"Thème océan",d:"Des couleurs bleu-vert",c:120,t:1},{id:"forest",k:"Thèmes",i:"🌿",n:"Thème forêt",d:"Des couleurs vertes",c:120,t:1},{id:"star",k:"Badges",i:"⭐",n:"Badge étoile",d:"Affiché à côté de ton pseudo",c:80,g:1},{id:"fire",k:"Badges",i:"🔥",n:"Badge flamme",d:"Affiché à côté de ton pseudo",c:150,g:1},{id:"crown",k:"Badges",i:"👑",n:"Badge couronne",d:"Affiché à côté de ton pseudo",c:300,g:1},{id:"onepiece-music",k:"Jeux",i:"🏴‍☠️",n:"One Piece — mini-jeu pirate",d:"Débloque la chasse au trésor pirate et l’espace musique",c:1000000,game:1}];
 function applyT(){var r=document.documentElement,t=S.eq.theme;r.removeAttribute("data-theme");r.style.removeProperty("--ac");r.style.removeProperty("--ac2");if(t=="dark")r.setAttribute("data-theme","dark");if(t=="ocean"){r.style.setProperty("--ac","#0891b2");r.style.setProperty("--ac2","#e0f7fb")}if(t=="forest"){r.style.setProperty("--ac","#16a34a");r.style.setProperty("--ac2","#e8f8ee")}}
-function shopR(){applyT();$("pts2").textContent="∞";$("pts3").textContent="∞";$("bon").textContent="+"+S.bonus+" %";if(document.activeElement!==$("nm"))$("nm").value=S.name=="Toi"?"":S.name;var h="";
-["Bonus","Thèmes","Badges"].forEach(function(k){h+='<h3 style="margin:22px 0 0">'+k+'</h3><div class="grid">'+SH.filter(function(x){return x.k==k}).map(function(x){var own=S.items.indexOf(x.id)>=0,on=S.eq.theme==x.id||(x.g&&S.eq.badge==x.i),b;
-if(!own)b='<button class="btn" onclick="buy(\''+x.id+'\')">Obtenir gratuitement</button>';
+function shopR(){applyT();$("pts2").textContent=(Number(S.pts)||0).toLocaleString("fr-FR");$("pts3").textContent=(Number(S.pts)||0).toLocaleString("fr-FR");$("bon").textContent="+"+S.bonus+" %";if(document.activeElement!==$("nm"))$("nm").value=S.name=="Toi"?"":S.name;var h="";
+["Bonus","Thèmes","Badges","Jeux"].forEach(function(k){h+='<h3 style="margin:22px 0 0">'+k+'</h3><div class="grid">'+SH.filter(function(x){return x.k==k}).map(function(x){var own=S.items.indexOf(x.id)>=0,on=S.eq.theme==x.id||(x.g&&S.eq.badge==x.i),b;
+if(!own)b='<button class="btn" onclick="buy(\''+x.id+'\')">'+(x.c?x.c.toLocaleString("fr-FR")+" points":"Obtenir gratuitement")+'</button>';
 else if(x.b)b='<span class="pill">Actif ✓</span>';else b='<button class="btn '+(on?'s':'')+'" onclick="eqp(\''+x.id+'\')">'+(on?'Retirer':'Équiper')+'</button>';
-return '<div class="card"><div class="big">'+x.i+'</div><h3>'+x.n+'</h3><small>'+x.d+'</small><div class="row"><span class="pill">'+'∞ points pour tout le monde'+'</span>'+b+'</div></div>'}).join("")+'</div>'});$("shop").innerHTML=h}
-function buy(id){var x=SH.filter(function(y){return y.id==id})[0];S.items.push(id);if(x.b)S.bonus=Math.max(S.bonus,x.b);if(x.t)S.eq.theme=id;if(x.g)S.eq.badge=x.i;save();render()}
+return '<div class="card"><div class="big">'+x.i+'</div><h3>'+x.n+'</h3><small>'+x.d+'</small><div class="row"><span class="pill">'+(x.c?x.c.toLocaleString('fr-FR')+' points':'Gratuit')+'</span>'+b+'</div></div>'}).join("")+'</div>'});if(S.items.indexOf("onepiece-music")>=0){h+='<div class="card" style="margin-top:16px"><div class="big">🏴‍☠️</div><h3>Chasse au trésor pirate</h3><p>Choisis un coffre. Si tu trouves le trésor, tu gagnes 100 points !</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" onclick="playOnePieceGame(0)">🧰 Coffre 1</button><button class="btn" onclick="playOnePieceGame(1)">🧰 Coffre 2</button><button class="btn" onclick="playOnePieceGame(2)">🧰 Coffre 3</button></div><p id="opResult" class="mu"></p></div>';}$("shop").innerHTML=h}
+function buy(id){var x=SH.filter(function(y){return y.id==id})[0];if(!x)return;if(id==="onepiece-music"){if(S.items.indexOf(id)>=0)return;if((S.pts||0)<1000000){alert("Il faut 1 000 000 points pour débloquer One Piece.");return}S.pts-=1000000;}S.items.push(id);if(x.b)S.bonus=Math.max(S.bonus,x.b);if(x.t)S.eq.theme=id;if(x.g)S.eq.badge=x.i;save();render()}
+function playOnePieceGame(choice){if(S.items.indexOf("onepiece-music")<0)return;var treasure=Math.floor(Math.random()*3),el=$("opResult");if(choice===treasure){S.pts=(S.pts||0)+100;save();if(el)el.textContent="🏆 Trouvé ! Tu gagnes 100 points !";render()}else if(el){el.textContent="🌊 Pas de trésor dans ce coffre… réessaie !"}}
 function eqp(id){var x=SH.filter(function(y){return y.id==id})[0];if(x.t)S.eq.theme=S.eq.theme==id?"":id;if(x.g)S.eq.badge=S.eq.badge==x.i?"":x.i;save();render()}
 var VW=["hub","classement","progres","duel","boutique","banque","jour","erreurs","fiche"];
 function go(){var h=location.hash.slice(1);if(/^duel-[A-Za-z0-9]{4,8}$/.test(h)){$("dcode").value=h.slice(5).toUpperCase();$("dcn").textContent=$("dcode").value;$("dban").style.display="block";h="duel"}if(/^ami-[A-Za-z0-9_-]{10,}$/.test(h)){try{INV=JSON.parse(decodeURIComponent(atob(h.slice(4).replace(/-/g,"+").replace(/_/g,"/"))));$("an").textContent=String(INV.n||"Un ami").replace(/[<>&"]/g,"").slice(0,16);$("aban").style.display="block"}catch(e){}h="duel"}if(VW.indexOf(h)<0||(h=="fiche"&&!FS.id))h="hub";document.querySelectorAll("section[data-v]").forEach(function(s){s.hidden=s.dataset.v.split(" ").indexOf(h)<0});document.querySelectorAll("header nav a,.tabbar a").forEach(function(a){a.classList.toggle("on",a.getAttribute("href")=="#"+(h=="erreurs"?"progres":h=="fiche"?"hub":h))});window.scrollTo(0,0)}
@@ -283,22 +298,57 @@ var FN=[["f7", "Floral"], ["f8", "Pinceau noir"], ["f9", "Encre"], ["f10", "Arge
 function confetti(){var E=["🎉","✨","⭐","🎊","💖"],i,s;for(i=0;i<36;i++){s=document.createElement("span");s.className="cf";s.textContent=E[i%5];s.style.left=Math.random()*96+"%";s.style.animationDelay=Math.random()*.8+"s";document.body.appendChild(s);setTimeout(function(x){x.remove()},3600,s)}}
 function homeR(){var T=new Date().toDateString(),h=S.hist||[],td=h.filter(function(x){return new Date(x.d).toDateString()==T}).length,L=lvl(),av=h.length?Math.round(h.reduce(function(a,x){return a+x.s/x.n*10},0)/h.length*10)/10:0;
 function st(e,v,l){return '<div class="st"><span>'+e+'</span><b>'+v+'</b><small>'+l+'</small></div>'}
-$("stats").innerHTML=st("🔥","∞","jours d’affilée")+st("🪙","∞","points")+st("🏅","∞","Tous les niveaux")+st("✅","∞","exercices");
+$("stats").innerHTML=st("🔥",Number(S.streak)||0,"jours d’affilée")+st("🪙",(Number(S.pts)||0).toLocaleString("fr-FR"),"points")+st("🏅",(lvl()+1)+" / "+LV.length,"niveau")+st("✅",Number(S.ex)||0,"exercices");
 $("gb").style.width=Math.min(td,3)/3*100+"%";$("gt").textContent=td>=3?"🎉 Objectif atteint, bravo !":td+" / 3 exercices faits aujourd’hui";
-$("stats2").innerHTML=st("✅","∞","exercices")+st("⭐","∞","meilleure note")+st("📊","∞","moyenne")+st("🔁","∞","à revoir");
+$("stats2").innerHTML=st("✅",Number(S.ex)||0,"exercices")+st("⭐",Number(S.best)||0,"meilleure note")+st("📊",av,"moyenne")+st("🔁",(S.err||[]).length,"à revoir");
 var TR=[["🥇","Premier pas","Termine 1 exercice",S.ex>=1],["📚","Studieux","Termine 5 exercices",S.ex>=5],["🏆","Marathon","Termine 15 exercices",S.ex>=15],["💯","Sans faute","Fais un 100 %",h.some(function(x){return x.n>=2&&x.s==x.n})],["🔥","Régulier","3 jours d’affilée",S.streak>=3],["🪙","Économe","Atteins 300 points",S.pts>=300],["🧠","Zéro erreur","Plus aucune erreur à revoir",S.ex>=3&&!(S.err||[]).length],["🎨","Stylé","Personnalise ton avatar",!!(S.av.p||(S.av.f&&S.av.f!="f0"))]];
 $("trophy").innerHTML=TR.map(function(t){return '<div class="card" style="text-align:center;'+(t[3]?'':'opacity:.55;filter:grayscale(1)')+'"><div class="big">'+t[0]+'</div><h3 style="margin:4px 0">'+t[1]+'</h3><small>'+t[2]+(t[3]?' ✓':'')+'</small></div>'}).join("")}
 (function(){var T=["Lis la fiche à voix haute : tu retiens mieux.","Révise 15 minutes par jour plutôt que 2 heures la veille.","Refais tes erreurs : c’est là qu’on progresse le plus.","Explique la leçon à quelqu’un pour tester ta compréhension.","Fais une pause de 5 minutes toutes les 25 minutes.","Dors bien : le cerveau range ce que tu as appris pendant la nuit.","Écris la définition avec tes propres mots.","Commence par la matière la plus difficile, quand tu es frais."];$("tip").textContent=T[Math.floor(Date.now()/864e5)%T.length];
 var ms=["Toutes"],cs=[].slice.call($("fiches").children);cs.forEach(function(c,i){c.dataset.m=F[i].m.split(" · ")[0];if(ms.indexOf(c.dataset.m)<0)ms.push(c.dataset.m)});
 $("chips").innerHTML=ms.map(function(m,i){return '<button class="btn '+(i?'s':'')+'" data-m="'+m+'">'+m+'</button>'}).join("");
 [].forEach.call($("chips").children,function(b){b.onclick=function(){[].forEach.call($("chips").children,function(x){x.className="btn "+(x==b?"":"s")});cs.forEach(function(c){c.style.display=b.dataset.m=="Toutes"||c.dataset.m==b.dataset.m?"":"none"})}})})();
-function dots(n,c){var h="",i;for(i=0;i<n;i++)h+="<span class='dt' style='background:"+c+"'></span>";return h}
-var P="#dc2626",N="#2563eb";
-function bx(h){return "<div class='box'>"+h+"</div>"}
-function tp(h){return "<div class='trap'>⚠️ "+h+"</div>"}
-var PA={e:"☕",t:"Mini-pause de 30 secondes",h:"<p>Bravo, tu avances bien 👏</p><ul><li>Lève-toi et étire-toi</li><li>Bois un peu d’eau 💧</li><li>Respire 3 fois profondément</li></ul><p>Reviens quand tu es prêt.</p>"};
-function OB(a,n){return {e:"🎯",t:"Ce que tu vas apprendre",h:"<p>Aujourd’hui : <b>"+a+"</b>.</p><p>⏱ <b>5 minutes</b>, en <b>"+n+" petites étapes</b>.</p><p>Avance avec <b>Suivant</b>. Tu peux faire une pause quand tu veux.</p>"}}
-function RS(a,b,c){return {e:"✅",t:"À retenir en 3 lignes",h:bx("<p>1. "+a+"</p><p>2. "+b+"</p><p>3. "+c+"</p>")+"<p>Bravo 🎉 Tu peux t’entraîner !</p>"}}
+// Fiches ajoutées : SVT et espagnol (12 exercices chacune)
+var EXTRA_FICHES=[
+{id:"svt-cellule",t:"La cellule : unité du vivant",m:"SVT · Fiche intégrée · 10 min",f:"",q:[
+["Quelle est l’unité de base du vivant ?",["L’organe","La cellule","Le système"],1,"La cellule est l’unité de base du vivant."],
+["Quel instrument permet d’observer des cellules très petites ?",["Le microscope","La loupe de poche uniquement","Le télescope"],0,"Le microscope grossit les objets invisibles à l’œil nu."],
+["Quel élément est présent dans une cellule animale ?",["Une membrane","Une racine","Une feuille"],0,"La membrane délimite la cellule."],
+["Quel est le rôle de la membrane ?",["Délimiter la cellule et contrôler les échanges","Produire la lumière","Fabriquer le sol"],0,"Elle sépare la cellule de son milieu et régule les échanges."],
+["Où se trouve généralement l’information génétique dans une cellule animale ?",["Dans le noyau","Dans la paroi","À l’extérieur"],0,"Le noyau contient l’essentiel de l’ADN."],
+["Quelle structure caractérise les cellules végétales et manque aux cellules animales ?",["La paroi cellulaire","La membrane","Le cytoplasme"],0,"La cellule végétale possède une paroi rigide."],
+["Quel organite permet à une plante de réaliser la photosynthèse ?",["Le chloroplaste","Le noyau","La membrane"],0,"Les chloroplastes contiennent la chlorophylle."],
+["Le cytoplasme est…",["Le contenu intérieur de la cellule autour des organites","La peau de l’organisme","Un os"],0,"Le cytoplasme occupe l’intérieur de la cellule."],
+["Un organisme unicellulaire est composé…",["D’une seule cellule","De deux organes","De millions de tissus obligatoirement"],0,"Une seule cellule assure toutes ses fonctions vitales."],
+["Un organisme pluricellulaire est composé…",["D’une seule cellule","De plusieurs cellules","Uniquement d’eau"],1,"Les organismes pluricellulaires possèdent de nombreuses cellules."],
+["Les cellules d’un même organisme peuvent…",["Avoir des formes et fonctions différentes","Être toutes identiques en tout point","Ne jamais fonctionner ensemble"],0,"Certaines cellules sont spécialisées."],
+["Quelle phrase est correcte ?",["Tous les êtres vivants sont faits de cellules","Seuls les animaux ont des cellules","Les plantes ne sont pas vivantes"],0,"Les êtres vivants sont constitués d’une ou plusieurs cellules."]]},
+{id:"svt-ecosystemes",t:"Écosystèmes et chaînes alimentaires",m:"SVT · Fiche intégrée · 10 min",f:"",q:[
+["Un écosystème comprend…",["Seulement les animaux","Un milieu et les êtres vivants qui y vivent","Uniquement les plantes"],1,"Il associe un milieu et une communauté d’êtres vivants."],
+["Le biotope désigne…",["Le milieu de vie et ses conditions","Tous les prédateurs","La chaîne alimentaire"],0,"Le biotope correspond aux conditions physiques du milieu."],
+["La biocénose est…",["L’ensemble des êtres vivants d’un milieu","Le climat uniquement","Le sol sans vivant"],0,"La biocénose regroupe les populations vivantes de l’écosystème."],
+["Dans une chaîne alimentaire, une flèche signifie généralement…",["Est mangé par / transfert de matière et d’énergie vers","Est plus grand que","Vit au même endroit que"],0,"La flèche va de l’organisme mangé vers celui qui le mange."],
+["Une plante verte est souvent…",["Un producteur","Un prédateur supérieur","Un décomposeur uniquement"],0,"Elle produit sa matière grâce à la photosynthèse."],
+["Quel animal est herbivore ?",["Un lapin qui mange de l’herbe","Un renard qui mange un lapin","Un aigle qui mange un poisson"],0,"Un herbivore se nourrit de végétaux."],
+["Un carnivore mange principalement…",["D’autres animaux","Des roches","De la lumière seulement"],0,"Les carnivores se nourrissent d’autres animaux."],
+["Quel est le rôle des décomposeurs ?",["Dégrader la matière morte et recycler les éléments","Créer le soleil","Arrêter tous les échanges"],0,"Ils transforment la matière organique morte."],
+["Que peut-il arriver si une espèce disparaît ?",["Cela peut perturber plusieurs espèces du réseau alimentaire","Rien ne change jamais","Tous les êtres vivants disparaissent immédiatement"],0,"Les espèces sont liées par des relations alimentaires."],
+["Quelle source d’énergie alimente la plupart des chaînes alimentaires ?",["Le Soleil","La Lune","Le vent uniquement"],0,"L’énergie solaire permet la photosynthèse des producteurs."],
+["Un réseau alimentaire est…",["Plusieurs chaînes alimentaires reliées","Une seule plante","Une liste sans relation"],0,"Les chaînes alimentaires d’un milieu sont souvent interconnectées."],
+["Quel geste aide à protéger un écosystème ?",["Réduire les déchets et préserver les habitats","Détruire les haies partout","Polluer les cours d’eau"],0,"Préserver les habitats et limiter les pollutions protège la biodiversité."]]},
+{id:"esp-description-image",t:"Describir una imagen — Décrire une image",m:"Espagnol · Fiche intégrée · 10 min",f:"",q:[
+["Comment dit-on « sur l’image » en espagnol ?",["En la imagen","Debajo la imagen","Ayer imagen"],0,"On peut commencer par « En la imagen… »."],
+["« A la izquierda » signifie…",["À gauche","À droite","Au fond"],0,"A la izquierda = à gauche."],
+["« A la derecha » signifie…",["Au centre","À droite","Devant"],1,"A la derecha = à droite."],
+["« En el centro » signifie…",["Au centre","En haut","Derrière"],0,"En el centro = au centre."],
+["Comment dire « au premier plan » ?",["En primer plano","Al fondo","Ayer"],0,"En primer plano désigne ce qui est devant, au premier plan."],
+["« Al fondo » signifie…",["Au fond / à l’arrière-plan","À gauche","À côté"],0,"Al fondo indique l’arrière-plan."],
+["Quel verbe signifie « il y a » ?",["Hay","Escribir","Tener que"],0,"Hay sert à dire qu’une chose ou des personnes sont présentes."],
+["Comment dire « un homme » ?",["Un hombre","Una mujer","Un niño"],0,"Un hombre = un homme."],
+["« Parece feliz » signifie…",["Il/elle semble heureux(se)","Il/elle court vite","Il/elle est absent(e)"],0,"Parecer signifie sembler ; feliz signifie heureux."],
+["Comment dire « ils portent des vêtements » ?",["Llevan ropa","Comen ropa","Son ropa"],0,"Llevan peut décrire les vêtements portés."],
+["Quelle phrase signifie « Sur l’image, il y a deux personnes » ?",["En la imagen hay dos personas","En la imagen está dos personas","A la imagen son dos persona"],0,"Hay dos personas = il y a deux personnes."],
+["Quelle structure est utile pour donner son impression ?",["Creo que…","Ayer de…","Muy está…"],0,"Creo que… signifie « je pense que… ». "]]}];
+EXTRA_FICHES.forEach(function(x){if(!F.some(function(y){return y.id===x.id}))F.push(x)});
 var FC={
 atome:{t:"Atome composition",ic:"⚛️",s:[OB("l’atome",8),
 {e:"🧱",t:"De quoi est fait un atome ?",h:"<p>Un atome a <b>deux parties</b> :</p><ul><li>Au centre : le <b class='key'>noyau</b> (très petit)</li><li>Autour : les <b class='neg'>électrons ➖</b></li></ul><p>Dans le noyau, il y a des <b class='pos'>protons ➕</b> et des <b>neutrons</b>.</p>"+bx("🧠 Image : le noyau est une bille au milieu d’un stade. Les électrons sont dans les gradins.")},
@@ -392,6 +442,18 @@ ions:{t:"Les ions",ic:"⚡",s:[
 {e:"✅",t:"À retenir en 3 lignes",h:"<div class='box'><p>1. Un atome est neutre : autant de ➕ que de ➖.</p><p>2. Un ion a gagné ou perdu des électrons.</p><p>3. <b class='pos'>Cation ➕</b> : il perd. <b class='neg'>Anion ➖</b> : il gagne.</p></div><p>Bravo 🎉 Tu peux t’entraîner !</p>"}
 ]}};
 
+FC["svt-cellule"]={t:"La cellule : unité du vivant",ic:"🔬",s:[OB("la cellule, unité du vivant",12),{e:"🧫",t:"Qu’est-ce qu’une cellule ?",h:"<p>La <b>cellule</b> est l’unité de base des êtres vivants. Certains êtres vivants n’ont qu’une cellule ; d’autres en possèdent des milliards.</p>"},{e:"🔍",t:"Observer les cellules",h:"<p>Le <b>microscope</b> permet d’observer les cellules trop petites pour être vues à l’œil nu.</p>"},{e:"🧱",t:"Les éléments d’une cellule",h:"<p>La membrane délimite la cellule. Le cytoplasme se trouve à l’intérieur. Les cellules animales possèdent généralement un noyau contenant l’essentiel de l’information génétique.</p>"},{e:"🌿",t:"Cellule végétale",h:"<p>Une cellule végétale possède notamment une paroi. Les cellules chlorophylliennes ont des chloroplastes où se déroule la photosynthèse.</p>"},{e:"🧠",t:"À retenir",h:"<p>Les êtres vivants sont constitués d’une ou plusieurs cellules. Les cellules peuvent être spécialisées et avoir des formes adaptées à leurs fonctions.</p>"},RS("La cellule est l’unité de base du vivant.","La membrane délimite la cellule ; le cytoplasme occupe l’intérieur et le noyau contient l’essentiel de l’ADN des cellules animales.","Les cellules végétales possèdent une paroi ; certaines ont des chloroplastes.")]};
+FC["svt-ecosystemes"]={t:"Écosystèmes et chaînes alimentaires",ic:"🌱",s:[OB("les écosystèmes et les chaînes alimentaires",12),{e:"🌳",t:"Définir un écosystème",h:"<p>Un écosystème associe un <b>milieu de vie</b> (biotope) et les êtres vivants qui l’occupent (biocénose), avec leurs interactions.</p>"},{e:"☀️",t:"Les producteurs",h:"<p>Les plantes vertes sont des producteurs : elles fabriquent de la matière organique grâce à la photosynthèse, en utilisant notamment l’énergie lumineuse.</p>"},{e:"🐇",t:"Consommateurs",h:"<p>Les herbivores mangent des végétaux. Les carnivores mangent d’autres animaux. Les omnivores peuvent manger les deux.</p>"},{e:"🍂",t:"Décomposeurs",h:"<p>Les décomposeurs transforment la matière morte et contribuent au recyclage des éléments dans le milieu.</p>"},{e:"🔗",t:"Chaînes et réseaux alimentaires",h:"<p>Une chaîne alimentaire représente des relations alimentaires. La flèche va de l’organisme mangé vers celui qui le mange. Plusieurs chaînes reliées forment un réseau alimentaire.</p>"},{e:"🌍",t:"Protéger l’équilibre",h:"<p>La disparition d’une espèce peut perturber plusieurs autres espèces. Préserver les habitats et limiter les pollutions aide à protéger la biodiversité.</p>"},RS("Un écosystème réunit un milieu et les êtres vivants qui y vivent.","Les producteurs, consommateurs et décomposeurs ont des rôles différents.","Les chaînes alimentaires sont reliées en réseaux ; les espèces dépendent les unes des autres.")]};
+FC["esp-description-image"]={t:"Describir una imagen",ic:"🇪🇸",s:[OB("décrire une image en espagnol",12),{e:"🖼️",t:"Commencer la description",h:"<p>Tu peux commencer par <b>En la imagen…</b> (« Sur l’image… »), puis dire ce que tu vois avec <b>hay</b> (« il y a »).</p>"},{e:"📍",t:"Situer les éléments",h:"<p><b>A la izquierda</b> : à gauche. <b>A la derecha</b> : à droite. <b>En el centro</b> : au centre. <b>En primer plano</b> : au premier plan. <b>Al fondo</b> : au fond.</p>"},{e:"👥",t:"Décrire les personnes",h:"<p>Utilise des mots simples : <b>un hombre</b> (un homme), <b>una mujer</b> (une femme), <b>un niño</b> (un enfant), <b>personas</b> (des personnes).</p>"},{e:"👕",t:"Vêtements et actions",h:"<p><b>Llevan…</b> permet de parler des vêtements portés. Pour décrire une action, utilise un verbe adapté et vérifie la personne.</p>"},{e:"🙂",t:"Donner une impression",h:"<p><b>Parece feliz</b> : il/elle semble heureux(se). <b>Creo que…</b> : je pense que… Tu peux formuler une hypothèse simple sur la scène.</p>"},{e:"✍️",t:"Exemple de description",h:"<p><b>En la imagen hay dos personas. A la izquierda hay un hombre. En el centro, una mujer parece feliz. Al fondo vemos una casa.</b></p><p>Décris d’abord ce qui est visible, situe les éléments, puis donne ton impression.</p>"},RS("Commence par « En la imagen… » et utilise « hay » pour dire « il y a ».","Situe les éléments avec « a la izquierda », « a la derecha », « en el centro » et « al fondo ».","Utilise des phrases courtes pour décrire les personnes, leurs vêtements et l’ambiance.")]};
+
+function dots(n,c){var h="",i;for(i=0;i<n;i++)h+="<span class='dt' style='background:"+c+"'></span>";return h}
+var P="#dc2626",N="#2563eb";
+function bx(h){return "<div class='box'>"+h+"</div>"}
+function tp(h){return "<div class='trap'>⚠️ "+h+"</div>"}
+var PA={e:"☕",t:"Mini-pause de 30 secondes",h:"<p>Bravo, tu avances bien 👏</p><ul><li>Lève-toi et étire-toi</li><li>Bois un peu d’eau 💧</li><li>Respire 3 fois profondément</li></ul><p>Reviens quand tu es prêt.</p>"};
+function OB(a,n){return {e:"🎯",t:"Ce que tu vas apprendre",h:"<p>Aujourd’hui : <b>"+a+"</b>.</p><p>⏱ <b>5 minutes</b>, en <b>"+n+" petites étapes</b>.</p><p>Avance avec <b>Suivant</b>. Tu peux faire une pause quand tu veux.</p>"}}
+function RS(a,b,c){return {e:"✅",t:"À retenir en 3 lignes",h:bx("<p>1. "+a+"</p><p>2. "+b+"</p><p>3. "+c+"</p>")+"<p>Bravo 🎉 Tu peux t’entraîner !</p>"}}
+
 var CREATOR_CODE="GRENOUILLE-2026",creatorOn=(localStorage.getItem("creatorMode")==="1"),creatorEditId="";
 function creatorLogin(){if(creatorOn){showCreator();location.hash="creator";return}var code=prompt("Code secret du créateur :");if(code===null)return;if(code!==CREATOR_CODE){alert("Code incorrect.");return}creatorOn=true;localStorage.setItem("creatorMode","1");render();showCreator();location.hash="creator"}
 function creatorLogout(){creatorOn=false;localStorage.removeItem("creatorMode");document.getElementById("creator").style.display="none";render();location.hash="hub"}
@@ -414,13 +476,13 @@ h+=FS.all?st.map(function(s,k){return cardF(s,k,n)}).join(""):cardF(st[i],i,n);
 var go2='<button class="btn" onclick="start(\''+FS.id+'\')">🎯 Lancer l’exercice</button>';
 h+=FS.all?'<div class="row">'+go2+'</div>':'<div class="row"><button class="btn s" '+(i?'':'disabled')+' onclick="FS.i--;fR()">‹ Précédent</button>'+(i<n-1?'<button class="btn" onclick="FS.i++;fR()">Suivant ›</button>':go2)+'</div>';
 $("fbody").innerHTML='<div class="tag">'+F.filter(function(x){return x.id==FS.id})[0].m.split(" · ")[0]+'</div><h2>'+f.ic+' '+f.t+'</h2>'+h;window.scrollTo(0,0)}
-function lbR(){var M=["🥇","🥈","🥉"],L=[{n:S.name,p:Number.MAX_SAFE_INTEGER,b:S.best,e:S.ex,a:S.av.e,me:1}];(S.friends||[]).forEach(function(f,i){L.push({n:f.n,p:f.p,b:f.b,e:f.e,a:f.a,i:i})});
+function lbR(){var M=["🥇","🥈","🥉"],L=[{n:S.name,p:cleanPoints(S.pts),b:S.best,e:S.ex,a:S.av.e,me:1}];(S.friends||[]).forEach(function(f,i){L.push({n:f.n,p:f.p,b:f.b,e:f.e,a:f.a,i:i})});
 L.sort(function(x,y){return y.p-x.p});
 $("lb").innerHTML='<table><thead><tr><th>Rang</th><th>Joueur</th><th>Points</th><th>Meilleure note</th><th></th></tr></thead><tbody>'+L.map(function(x,k){return '<tr'+(x.me?' style="font-weight:700;background:var(--ac2)"':'')+'><td>'+(M[k]||k+1)+'</td><td>'+x.a+' '+x.n+(x.me?' (toi)':'')+'</td><td>'+x.p+'</td><td>'+x.b+'/10</td><td>'+(x.me?'':'<button class="btn s" style="padding:2px 10px" onclick="delFriend('+x.i+')" aria-label="Retirer">✕</button>')+'</td></tr>'}).join("")+'</tbody></table>'}
-function copyCode(){var c="REV1-"+btoa(encodeURIComponent(JSON.stringify({n:S.name,p:Number.MAX_SAFE_INTEGER,b:S.best,e:S.ex,a:S.av.e})));var ok=function(){$("fmsg").textContent="✅ Code copié ! Envoie-le à tes amis."};try{navigator.clipboard.writeText(c).then(ok,function(){prompt("Copie ce code :",c)})}catch(e){prompt("Copie ce code :",c)}}
+function copyCode(){var c="REV1-"+btoa(encodeURIComponent(JSON.stringify({n:S.name,p:cleanPoints(S.pts),b:S.best,e:S.ex,a:S.av.e})));var ok=function(){$("fmsg").textContent="✅ Code copié ! Envoie-le à tes amis."};try{navigator.clipboard.writeText(c).then(ok,function(){prompt("Copie ce code :",c)})}catch(e){prompt("Copie ce code :",c)}}
 function addFriend(){var v=$("fc").value.trim(),m=$("fmsg"),x;if(v.indexOf("REV1-")!=0){m.textContent="❌ Code non valide.";return}
 try{x=JSON.parse(decodeURIComponent(atob(v.slice(5))))}catch(e){m.textContent="❌ Code non valide.";return}
-var cl=function(t){return String(t||"").replace(/[<>&\"]/g,"").slice(0,16)},f={n:cl(x.n)||"Ami",p:Math.max(0,+x.p||0),b:Math.min(10,Math.max(0,+x.b||0)),e:Math.max(0,+x.e||0),a:cl(x.a)||"🙂"};
+var cl=function(t){return String(t||"").replace(/[<>&\"]/g,"").slice(0,16)},f={n:cl(x.n)||"Ami",p:cleanPoints(x.p),b:Math.min(10,Math.max(0,+x.b||0)),e:Math.max(0,+x.e||0),a:cl(x.a)||"🙂"};
 if(f.n==S.name&&f.p==S.pts){m.textContent="❌ C’est ton propre code.";return}
 var k=-1;S.friends.forEach(function(y,i){if(y.n==f.n)k=i});if(k<0)S.friends.push(f);else S.friends[k]=f;save();$("fc").value="";m.textContent="✅ "+f.n+" est dans le classement.";render()}
 function delFriend(i){S.friends.splice(i,1);save();render()}
@@ -431,8 +493,8 @@ try{if(navigator.share){navigator.share({title:"Défi révision",text:t}).then(g
 try{navigator.clipboard.writeText(t)}catch(e){}
 prompt("Envoie ce message à "+f.n+" :",t);go()}
 var INV=null;
-function me64(){return btoa(encodeURIComponent(JSON.stringify({n:S.name,p:Number.MAX_SAFE_INTEGER,b:S.best,e:S.ex,a:S.av.e}))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
-function mkF(x){var cl=function(t){return String(t||"").replace(/[<>&\"]/g,"").slice(0,16)};return {n:cl(x.n)||"Ami",p:Math.max(0,+x.p||0),b:Math.min(10,Math.max(0,+x.b||0)),e:Math.max(0,+x.e||0),a:cl(x.a)||"🙂"}}
+function me64(){return btoa(encodeURIComponent(JSON.stringify({n:S.name,p:cleanPoints(S.pts),b:S.best,e:S.ex,a:S.av.e}))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function mkF(x){var cl=function(t){return String(t||"").replace(/[<>&\"]/g,"").slice(0,16)};return {n:cl(x.n)||"Ami",p:cleanPoints(x.p),b:Math.min(10,Math.max(0,+x.b||0)),e:Math.max(0,+x.e||0),a:cl(x.a)||"🙂"}}
 function putF(f){if(f.n==S.name&&f.p==S.pts)return false;var k=-1;S.friends.forEach(function(y,i){if(y.n==f.n)k=i});if(k<0)S.friends.push(f);else S.friends[k]=f;save();render();return true}
 function inviter(w){var t="👋 "+S.name+" t’invite sur révision ! Ouvre ce lien pour m’ajouter en ami : "+location.href.split("#")[0]+"#ami-"+me64();
 if(w){window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank");return}
@@ -441,5 +503,51 @@ try{navigator.clipboard.writeText(t)}catch(e){}prompt("Envoie ce message à ton 
 function acceptA(){if(!INV)return;var f=mkF(INV);if(!putF(f)){alert("C’est ton propre lien.");return}
 $("aban").innerHTML="<h3>✅ "+f.n+" est dans tes amis !</h3><p class='mu'>Renvoie-lui ton lien pour qu’il t’ajoute aussi.</p><button class='btn' onclick='inviter()'>Envoyer mon lien</button>"}
 function addCode(){var v=$("fc2").value.trim(),m=$("fm2"),x;if(v.indexOf("REV1-")!=0){m.textContent="❌ Code non valide.";return}try{x=JSON.parse(decodeURIComponent(atob(v.slice(5))))}catch(e){m.textContent="❌ Code non valide.";return}var f=mkF(x);if(!putF(f)){m.textContent="❌ C’est ton propre code.";return}$("fc2").value="";m.textContent="✅ "+f.n+" est dans tes amis."}
-render();daily();go();if(creatorOn){showCreator()}if(!S.named)askName();
+function refreshFicheFilters(){var chips=document.getElementById("chips"),list=document.getElementById("fiches");if(!chips||!list)return;var cats=["Toutes"],cards=[].slice.call(list.children);cards.forEach(function(card){var small=card.querySelector("small"),m=small?(small.textContent.split(" · ")[0]):"Autres";card.dataset.m=m;if(cats.indexOf(m)<0)cats.push(m)});chips.innerHTML=cats.map(function(m,i){return '<button class="btn '+(i?'s':'')+'" data-m="'+m+'">'+m+'</button>'}).join("");[].forEach.call(chips.children,function(btn){btn.onclick=function(){[].forEach.call(chips.children,function(b){b.className="btn "+(b===btn?"":"s")});cards.forEach(function(card){card.style.display=btn.dataset.m==="Toutes"||card.dataset.m===btn.dataset.m?"":"none"})}})}
+// Reconstruire la liste des fiches après le chargement des fiches supplémentaires.
+(function(){var IC2={atome:["⚛️","#06b6d4"],pythagore:["📐","#f59e0b"],urss:["🏛️","#ef4444"],grammaire:["✏️","#8b5cf6"],complements:["📝","#10b981"],essentiel:["🔍","#ec4899"],ions:["⚡","#f97316"],relatifs:["🌡️","#0ea5e9"],arithmetique:["🔢","#f59e0b"],"seconde-guerre":["🌍","#64748b"],"vichy-resistance":["✊","#16a34a"],"svt-cellule":["🔬","#16a34a"],"svt-ecosystemes":["🌱","#22c55e"],"esp-description-image":["🇪🇸","#f59e0b"]};var list=document.getElementById("fiches");if(list){list.innerHTML=F.map(function(f){var c=IC2[f.id]||["✍️","#64748b"];return '<div class="card fc" style="--c:'+c[1]+'"><div class="ic">'+c[0]+'</div><h3>'+f.t+'</h3><small>'+f.m+'</small><div class="row">'+(f.f?'<a class="btn s" target="_blank" rel="noopener" href="'+BASE+f.f+'">Ouvrir la fiche</a>':'<button class="btn s" onclick="openF(\''+f.id+'\')">📖 Lire la fiche</button>')+'<button class="btn" onclick="start(\''+f.id+'\')">Choisir un exercice</button></div></div>'}).join("");var count=document.getElementById("ficheCount");if(count)count.textContent=F.length+" fiches";}})();
+render();refreshFicheFilters();daily();go();if(creatorOn){showCreator()}if(!S.named)askName();
+// Correctif robuste : enregistrer les fiches demandées après toutes les déclarations, puis reconstruire la liste.
+(function(){
+  if(typeof EXTRA_FICHES!="undefined") EXTRA_FICHES.forEach(function(f){if(!F.some(function(x){return x.id===f.id}))F.push(f)});
+  var details={
+    "svt-cellule":{t:"La cellule : unité du vivant",ic:"🔬",s:[OB("la cellule, unité du vivant",12),{e:"🧫",t:"Qu’est-ce qu’une cellule ?",h:"<p>La cellule est l’unité de base des êtres vivants. Certains êtres vivants n’ont qu’une cellule ; d’autres en possèdent des milliards.</p>"},{e:"🔍",t:"Observer les cellules",h:"<p>Le microscope permet d’observer les cellules trop petites pour être vues à l’œil nu.</p>"},{e:"🧱",t:"Les éléments d’une cellule",h:"<p>La membrane délimite la cellule, le cytoplasme se trouve à l’intérieur et le noyau contient l’essentiel de l’information génétique des cellules animales.</p>"},{e:"🌿",t:"Cellule végétale",h:"<p>Une cellule végétale possède une paroi. Certaines cellules possèdent des chloroplastes où se déroule la photosynthèse.</p>"},RS("La cellule est l’unité de base du vivant.","La membrane délimite la cellule ; le cytoplasme occupe l’intérieur.","Les cellules végétales possèdent une paroi ; certaines ont des chloroplastes.")]},
+    "svt-ecosystemes":{t:"Écosystèmes et chaînes alimentaires",ic:"🌱",s:[OB("les écosystèmes et les chaînes alimentaires",12),{e:"🌳",t:"Définir un écosystème",h:"<p>Un écosystème associe un milieu de vie (biotope), les êtres vivants qui l’occupent (biocénose) et leurs interactions.</p>"},{e:"☀️",t:"Les producteurs",h:"<p>Les plantes vertes fabriquent de la matière organique grâce à la photosynthèse.</p>"},{e:"🐇",t:"Consommateurs",h:"<p>Les herbivores mangent des végétaux ; les carnivores mangent d’autres animaux ; les omnivores peuvent manger les deux.</p>"},{e:"🍂",t:"Décomposeurs",h:"<p>Les décomposeurs transforment la matière morte et recyclent les éléments dans le milieu.</p>"},RS("Un écosystème réunit un milieu et les êtres vivants qui y vivent.","Les producteurs, consommateurs et décomposeurs ont des rôles différents.","Les chaînes alimentaires sont reliées en réseaux.")]},
+    "esp-description-image":{t:"Describir una imagen — Décrire une image",ic:"🇪🇸",s:[OB("décrire une image en espagnol",12),{e:"🖼️",t:"Commencer la description",h:"<p>Commence par <b>En la imagen…</b> (« Sur l’image… ») et utilise <b>hay</b> pour dire « il y a ».</p>"},{e:"📍",t:"Situer les éléments",h:"<p><b>A la izquierda</b> : à gauche ; <b>a la derecha</b> : à droite ; <b>en el centro</b> : au centre ; <b>al fondo</b> : au fond.</p>"},{e:"👥",t:"Décrire les personnes",h:"<p><b>Un hombre</b> : un homme ; <b>una mujer</b> : une femme ; <b>un niño</b> : un enfant ; <b>personas</b> : des personnes.</p>"},{e:"✍️",t:"Exemple",h:"<p><b>En la imagen hay dos personas. A la izquierda hay un hombre. Al fondo vemos una casa.</b></p>"},RS("Commence par « En la imagen… » et utilise « hay ».","Situe les éléments avec « a la izquierda », « a la derecha » et « al fondo ».","Fais des phrases courtes pour décrire les personnes et la scène.")]}
+  };
+  Object.keys(details).forEach(function(id){FC[id]=details[id]});
+  var list=$("fiches"); if(list){var subjectIcons={atome:["⚛️","#06b6d4"],pythagore:["📐","#f59e0b"],urss:["🏛️","#ef4444"],grammaire:["✏️","#8b5cf6"],complements:["📝","#10b981"],essentiel:["🔍","#ec4899"],ions:["⚡","#f97316"],relatifs:["🌡️","#0ea5e9"],arithmetique:["🔢","#f59e0b"],"seconde-guerre":["🌍","#64748b"],"vichy-resistance":["✊","#16a34a"],"svt-cellule":["🔬","#16a34a"],"svt-ecosystemes":["🌿","#22c55e"],"esp-description-image":["🇪🇸","#f59e0b"]};list.innerHTML=F.map(function(f){var c=subjectIcons[f.id]||["📚","#64748b"];return '<div class="card fc" style="--c:'+c[1]+'"><div class="ic">'+c[0]+'</div><h3>'+f.t+'</h3><small>'+f.m+'</small><div class="row"><button class="btn s" onclick="openF(&quot;'+f.id+'&quot;)">📖 Lire la fiche</button><button class="btn" onclick="start(&quot;'+f.id+'&quot;)">Choisir un exercice ('+f.q.length+')</button></div></div>'}).join("");}
+  var count=$("ficheCount");if(count)count.textContent=F.length+" fiches";
+  if(typeof refreshFicheFilters==="function")refreshFicheFilters();
+})();
+</script><script>
+/* Affichage de secours des fiches SVT et Espagnol après le script principal. */
+(function(){
+ try {
+  if(typeof F==='undefined'||!Array.isArray(F)) return;
+  var extra=[
+   {id:'svt-cellule',t:'La cellule : unité du vivant',m:'SVT · Fiche intégrée · 10 min',q:[]},
+   {id:'svt-ecosystemes',t:'Écosystèmes et chaînes alimentaires',m:'SVT · Fiche intégrée · 10 min',q:[]},
+   {id:'esp-description-image',t:'Describir una imagen — Décrire une image',m:'Espagnol · Fiche intégrée · 10 min',q:[]}
+  ];
+  extra.forEach(function(x){if(!F.some(function(y){return y.id===x.id}))F.push(x)});
+  var list=document.getElementById('fiches');
+  if(list){
+   var icons={'svt-cellule':'🔬','svt-ecosystemes':'🌿','esp-description-image':'🇪🇸'};
+   var colors={'svt-cellule':'#16a34a','svt-ecosystemes':'#22c55e','esp-description-image':'#f59e0b'};
+   var existing={};Array.prototype.forEach.call(list.querySelectorAll('.fc h3'),function(h){existing[h.textContent]=true});
+   extra.forEach(function(f){if(!Array.prototype.some.call(list.querySelectorAll('.fc h3'),function(h){return h.textContent===f.t})){
+    var card=document.createElement('div');card.className='card fc';card.style.setProperty('--c',colors[f.id]);
+    var ic=document.createElement('div');ic.className='ic';ic.textContent=icons[f.id];card.appendChild(ic);
+    var title=document.createElement('h3');title.textContent=f.t;card.appendChild(title);
+    var meta=document.createElement('small');meta.textContent=f.m;card.appendChild(meta);
+    var row=document.createElement('div');row.className='row';
+    var read=document.createElement('button');read.className='btn s';read.textContent='📖 Lire la fiche';read.onclick=function(){if(typeof openF==='function')openF(f.id)};row.appendChild(read);
+    var quiz=document.createElement('button');quiz.className='btn';quiz.textContent='Choisir un exercice (12)';quiz.onclick=function(){if(typeof start==='function')start(f.id)};row.appendChild(quiz);card.appendChild(row);list.appendChild(card);
+   }});
+   var count=document.getElementById('ficheCount');if(count)count.textContent=F.length+' fiches';
+  }
+  if(typeof refreshFicheFilters==='function')refreshFicheFilters();
+ } catch(e) { console.error('Affichage des fiches supplémentaires:',e); }
+})();
 </script></body></html>
