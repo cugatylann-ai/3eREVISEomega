@@ -1,0 +1,9 @@
+{
+  "appId": "fr.revision.app",
+  "appName": "Révision",
+  "webDir": "www",
+  "server": {
+    "url": "https://cugatylann-ai.github.io/3eREVISEomega/",
+    "cleartext": false
+  }
+}
