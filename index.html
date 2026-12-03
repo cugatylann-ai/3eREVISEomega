@@ -624,7 +624,7 @@ render();refreshFicheFilters();daily();go();if(creatorOn){showCreator()}if(!S.na
   'use strict';
   // Remplacer ces deux valeurs par celles de votre projet Supabase (Project Settings > API).
   var SUPABASE_URL = 'https://epqipboppwiofbfwsvtv.supabase.co/rest/v1/';
-  var SUPABASE_ANON_KEY = 'sb_secret_U5Frno6-8SA7qNr6FSb5qA_os6WGfC0';
+  var SUPABASE_ANON_KEY = 'sb_publishable_vZ_ooOProhEzarlWDYY9Mw_dewIQfU6';
   var ready = !!(window.supabase && SUPABASE_URL.indexOf('https://') === 0 && SUPABASE_URL.indexOf('REMPLACER_') === -1 && SUPABASE_ANON_KEY && SUPABASE_ANON_KEY.indexOf('REMPLACER_') === -1);
   var client = ready ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
   var user = null, saveTimer = null, loadingCloud = false, syncing = false, lastCloudJson = '';
