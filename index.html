@@ -113,6 +113,25 @@ body{letter-spacing:.02em;word-spacing:.1em;line-height:1.7;font-size:17px}
 <div id="bg" aria-hidden="true"></div>
 <header><b>révision</b><nav><a href="#hub">Le hub</a><a href="#classement">Classement</a><a href="#progres">Progrès</a><a href="#duel">Duel</a><a href="#boutique">Boutique</a><a href="#banque">Banque</a><a href="#jour">Question du jour</a></nav><a href="#banque" class="av" id="avh"></a><span class="chip" id="hp">🪙 0</span><button class="btn s" onclick="creatorLogin()">🔐 Mode créateur</button><button class="btn" onclick="start('mixte')">S’entraîner</button></header>
 <main>
+<section data-v="hub" id="cloud-account" style="margin:8px 0 18px">
+ <div class="card" style="border:1px solid var(--bd)">
+  <div class="tag">☁️ Compte et sauvegarde cloud</div>
+  <h2 style="margin:6px 0">Retrouve ta progression sur tous tes appareils</h2>
+  <p class="mu">Crée un compte ou connecte-toi avec ton adresse e-mail. Ta progression sera synchronisée dans le cloud.</p>
+  <div id="cloud-config-warning" class="pill" style="display:block;margin:10px 0">Configuration nécessaire : le propriétaire du site doit connecter Supabase (instructions fournies avec le fichier).</div>
+  <div id="cloud-auth-form" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
+   <label>Adresse e-mail<input id="cloud-email" type="email" autocomplete="email" placeholder="toi@exemple.fr" style="display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)"></label>
+   <label>Mot de passe<input id="cloud-password" type="password" autocomplete="current-password" minlength="8" placeholder="8 caractères minimum" style="display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)"></label>
+  </div>
+  <div class="row" style="margin-top:12px;flex-wrap:wrap">
+   <button class="btn" id="cloud-signup" type="button">Créer mon compte</button>
+   <button class="btn s" id="cloud-login" type="button">Se connecter</button>
+   <button class="btn s" id="cloud-logout" type="button" style="display:none">Se déconnecter</button>
+   <button class="btn s" id="cloud-sync-now" type="button" style="display:none">Synchroniser maintenant</button>
+  </div>
+  <p id="cloud-status" role="status" aria-live="polite" class="mu" style="margin-bottom:0">Mode local uniquement tant que Supabase n’est pas configuré.</p>
+ </div>
+</section>
 <section class="hero" data-v="hub" style="margin-top:8px"><h1>📚 Révise malin, progresse vite</h1><p>Des fiches claires, des exercices de 8 à 10 questions, des défis entre amis et des points à gagner chaque jour.</p><button class="btn" onclick="start('mixte')">Commencer ›</button></section>
 <section data-v="hub" style="margin-top:22px"><div class="stats" id="stats"></div><div class="card" style="margin-top:14px"><div class="tag">Objectif du jour</div><h3 style="margin:6px 0">Fais 3 exercices aujourd’hui</h3><div class="bar"><i id="gb"></i></div><span class="mu" id="gt"></span></div><div class="card" style="margin-top:14px"><div class="tag">💡 Astuce du jour</div><p id="tip" style="margin:8px 0 0;font-size:16px"></p></div></section>
 <section id="creator" data-v="creator" style="display:none"><div class="card" style="border:2px solid var(--ac)">
@@ -596,5 +615,123 @@ render();refreshFicheFilters();daily();go();if(creatorOn){showCreator()}if(!S.na
   }
   if(typeof refreshFicheFilters==='function')refreshFicheFilters();
  } catch(e) { console.error('Affichage des fiches supplémentaires:',e); }
+})();
+</script>
+<!-- Sauvegarde cloud : configurez SUPABASE_URL et SUPABASE_ANON_KEY avant publication. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  'use strict';
+  // Remplacer ces deux valeurs par celles de votre projet Supabase (Project Settings > API).
+  var SUPABASE_URL = 'REMPLACER_PAR_URL_SUPABASE';
+  var SUPABASE_ANON_KEY = 'REMPLACER_PAR_CLE_PUBLIQUE_ANON';
+  var ready = !!(window.supabase && SUPABASE_URL.indexOf('https://') === 0 && SUPABASE_URL.indexOf('REMPLACER_') === -1 && SUPABASE_ANON_KEY && SUPABASE_ANON_KEY.indexOf('REMPLACER_') === -1);
+  var client = ready ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+  var user = null, saveTimer = null, loadingCloud = false, syncing = false, lastCloudJson = '';
+  var $c = function(id){ return document.getElementById(id); };
+  var status = function(message, error){ var el=$c('cloud-status'); if(el){el.textContent=message;el.style.color=error?'#dc2626':'';} };
+  var showSignedIn = function(email){
+    $c('cloud-signup').style.display = user ? 'none' : '';
+    $c('cloud-login').style.display = user ? 'none' : '';
+    $c('cloud-logout').style.display = user ? '' : 'none';
+    $c('cloud-sync-now').style.display = user ? '' : 'none';
+    $c('cloud-email').disabled = !!user; $c('cloud-password').disabled = !!user;
+    if(user) status('Connecté : '+email+'. La synchronisation cloud est active.');
+  };
+  var getState = function(){ try { return JSON.stringify(S); } catch(e) { return ''; } };
+  async function pushCloud(){
+    if(!client || !user || loadingCloud || syncing) return;
+    var snapshot; try { snapshot = JSON.parse(getState()); } catch(e) { return; }
+    if(!snapshot) return;
+    syncing = true;
+    try {
+      var result = await client.from('revision_profiles').upsert({id:user.id, state:snapshot, updated_at:new Date().toISOString()},{onConflict:'id'});
+      if(result.error) throw result.error;
+      lastCloudJson = JSON.stringify(snapshot);
+      status('☁️ Progression sauvegardée dans le cloud.');
+    } catch(e) {
+      console.error('Erreur de sauvegarde cloud',e);
+      status('Échec de la sauvegarde cloud : '+(e.message || 'vérifie la configuration Supabase et les règles SQL.'),true);
+    } finally { syncing = false; }
+    if(user && lastCloudJson && getState() !== lastCloudJson) schedulePush();
+  }
+  function schedulePush(){
+    if(!user || loadingCloud || !client) return;
+    if(saveTimer) clearTimeout(saveTimer);
+    status('Synchronisation en attente…');
+    saveTimer=setTimeout(pushCloud,900);
+  }
+  async function pullCloud(){
+    if(!client || !user) return;
+    loadingCloud = true;
+    status('Récupération de ta progression cloud…');
+    try {
+      var result = await client.from('revision_profiles').select('state, updated_at').eq('id',user.id).maybeSingle();
+      if(result.error) throw result.error;
+      if(result.data && result.data.state && typeof result.data.state === 'object'){
+        // La sauvegarde cloud est la référence dès qu’un compte possède déjà des données.
+        S = Object.assign(S, result.data.state);
+        if(typeof cleanPoints === 'function') S.pts=cleanPoints(S.pts);
+        try { localStorage.setItem('rev',JSON.stringify(S)); } catch(e) {}
+        lastCloudJson=JSON.stringify(S);
+        if(typeof render === 'function') render();
+        status('☁️ Progression restaurée depuis le cloud.');
+      } else {
+        // Premier accès au compte : importe la progression locale existante dans le cloud.
+        status('Première connexion : sauvegarde de cette progression dans le cloud…');
+      }
+    } catch(e) {
+      console.error('Erreur de lecture cloud',e);
+      status('Impossible de lire la sauvegarde cloud : '+(e.message || 'vérifie la table et les règles SQL.'),true);
+      loadingCloud=false; return;
+    }
+    loadingCloud=false;
+    await pushCloud();
+  }
+  async function signUp(){
+    if(!client){status('Supabase n’est pas configuré. Consulte le fichier de configuration fourni.',true);return;}
+    var email=$c('cloud-email').value.trim(), password=$c('cloud-password').value;
+    if(!email || password.length<8){status('Saisis un e-mail valide et un mot de passe de 8 caractères minimum.',true);return;}
+    status('Création du compte…');
+    var r=await client.auth.signUp({email:email,password:password});
+    if(r.error){status(r.error.message,true);return;}
+    if(r.data.session){user=r.data.user;showSignedIn(email);await pullCloud();}
+    else status('Compte créé. Vérifie ta boîte mail pour confirmer l’adresse, puis connecte-toi.');
+  }
+  async function signIn(){
+    if(!client){status('Supabase n’est pas configuré. Consulte le fichier de configuration fourni.',true);return;}
+    var email=$c('cloud-email').value.trim(), password=$c('cloud-password').value;
+    if(!email || !password){status('Saisis ton e-mail et ton mot de passe.',true);return;}
+    status('Connexion…');
+    var r=await client.auth.signInWithPassword({email:email,password:password});
+    if(r.error){status(r.error.message,true);return;}
+    user=r.data.user;showSignedIn(email);await pullCloud();
+  }
+  async function signOut(){
+    if(!client)return;
+    var r=await client.auth.signOut();
+    if(r.error){status(r.error.message,true);return;}
+    user=null; showSignedIn(''); status('Déconnecté. Cette copie locale reste sur cet appareil; reconnecte-toi pour restaurer le cloud.');
+  }
+  $c('cloud-signup').addEventListener('click',function(){signUp().catch(function(e){status(e.message||'Erreur lors de la création du compte.',true);});});
+  $c('cloud-login').addEventListener('click',function(){signIn().catch(function(e){status(e.message||'Erreur de connexion.',true);});});
+  $c('cloud-logout').addEventListener('click',function(){signOut().catch(function(e){status(e.message||'Erreur de déconnexion.',true);});});
+  $c('cloud-sync-now').addEventListener('click',function(){pushCloud();});
+  if(!ready){status('Configuration nécessaire : renseigne SUPABASE_URL et SUPABASE_ANON_KEY dans le script cloud en bas du fichier HTML.');return;}
+  $c('cloud-config-warning').style.display='none';
+  // L’application conserve son stockage local et ajoute la synchronisation à chaque save().
+  var originalSave = window.save;
+  if(typeof originalSave === 'function'){
+    window.save = function(){ originalSave.apply(this,arguments); schedulePush(); };
+  }
+  client.auth.getSession().then(function(r){
+    if(r.error) throw r.error;
+    if(r.data.session){user=r.data.session.user;showSignedIn(user.email||'');return pullCloud();}
+    showSignedIn(''); status('Connecte-toi ou crée un compte pour activer la sauvegarde cloud.');
+  }).catch(function(e){status('Erreur d’initialisation : '+(e.message||'connexion Supabase impossible.'),true);});
+  client.auth.onAuthStateChange(function(event,session){
+    if(event==='SIGNED_OUT'){user=null;showSignedIn('');}
+    // Les connexions déclenchées par les boutons sont traitées dans signIn/signUp.
+  });
 })();
 </script></body></html>
