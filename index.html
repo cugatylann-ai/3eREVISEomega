@@ -755,4 +755,20 @@ render();refreshFicheFilters();daily();go();if(creatorOn){showCreator()}if(!S.na
     // Les connexions déclenchées par les boutons sont traitées dans signIn/signUp.
   });
 })();
-</script></body></html>
+</script><script>
+(function(){
+  if (typeof F === 'undefined' || typeof FC === 'undefined' || document.getElementById('fiche-video-pourcentage')) return;
+  var id='video-pourcentage';
+  var lesson='<p>Regarde la vidéo pour revoir le symbole % et comprendre visuellement les pourcentages.</p>'+
+    '<video controls playsinline preload="metadata" controlsList="nodownload" style="display:block;width:100%;max-width:540px;max-height:70vh;object-fit:contain;margin:14px auto;border-radius:14px;background:#000" aria-label="Vidéo de révision sur les pourcentages">'+
+    '<source src="./video_pourcentage_final.mp4" type="video/mp4">Ton navigateur ne peut pas lire cette vidéo.</video>'+
+    '<p class="mu">🔊 Appuie sur lecture et vérifie que le son du téléphone n’est pas coupé. Utilise l’icône du haut-parleur du lecteur pour régler le son.</p>'+
+    '<div class="card"><h3>À retenir</h3><p>Le symbole <b>%</b> signifie « pour cent », c’est-à-dire « sur 100 ».</p><p>Par exemple, 25 % = 25/100 = 0,25.</p></div>';
+  if(!F.some(function(x){return x.id===id;})) F.push({id:id,t:'Les pourcentages — vidéo',m:'Mathématiques · Vidéo de révision',f:'',q:[]});
+  FC[id]={t:'Les pourcentages — vidéo',ic:'🎬',s:[{e:'🎬',t:'Vidéo et fiche mémo',h:lesson},{e:'✅',t:'À retenir',h:'<p>Un pourcentage exprime une proportion sur 100.</p><p><b>x % = x/100</b>. Pour calculer x % d’une quantité, on peut multiplier cette quantité par x/100.</p>'}]};
+  var list=document.getElementById('fiches');
+  if(list){var card=document.createElement('div');card.className='card fc';card.id='fiche-video-pourcentage';card.innerHTML='<div class="ic">🎬</div><h3>Les pourcentages — vidéo</h3><small>Mathématiques · Vidéo de révision</small><div class="row"><button class="btn s" type="button">📖 Voir la fiche et la vidéo</button></div>';card.querySelector('button').onclick=function(){openF(id)};list.appendChild(card);}
+  var count=document.getElementById('ficheCount');if(count)count.textContent=F.length+' fiches';
+})();
+</script>
+</body></html>
