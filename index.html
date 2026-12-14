@@ -176,11 +176,53 @@ body{letter-spacing:.02em;word-spacing:.1em;line-height:1.7;font-size:17px}
 
 
 
-<section id="brevet" data-v="hub">
+<section id="brevet" data-v="brevet">
  <div class="card">
   <div class="tag">📝 Entraînement • niveau brevet 2026</div>
   <h2>S’entraîner comme au brevet</h2>
   <p class="mu">Sujet original d’entraînement, inspiré du format de l’épreuve 2026 — ce n’est pas le sujet officiel. Fais une question à la fois et ouvre les aides si tu en as besoin.</p>
+  <div class="card" style="border:2px solid var(--ac);margin:18px 0">
+   <div class="tag">🎯 Mon estimation de préparation</div>
+   <h3>Quelle est ta chance d’obtenir le brevet ?</h3>
+   <p class="mu">Réponds selon ton niveau actuel. Le pourcentage affiché est un <b>repère indicatif de préparation</b>, pas une probabilité officielle ni une garantie : seul ton résultat réel dépendra notamment de tes notes et des épreuves.</p>
+   <div class="cols" style="margin-top:12px">
+    <label>Mathématiques
+     <select id="chance-maths" class="opt" onchange="calcBrevetChance()"><option value="1">Je suis perdu(e)</option><option value="2">J’ai beaucoup de difficultés</option><option value="3" selected>Ça dépend des chapitres</option><option value="4">Je suis plutôt à l’aise</option><option value="5">Je maîtrise presque tout</option></select>
+    </label>
+    <label>Français
+     <select id="chance-fr" class="opt" onchange="calcBrevetChance()"><option value="1">Je suis perdu(e)</option><option value="2">J’ai beaucoup de difficultés</option><option value="3" selected>Ça dépend des exercices</option><option value="4">Je suis plutôt à l’aise</option><option value="5">Je maîtrise presque tout</option></select>
+    </label>
+    <label>Histoire-géo / EMC
+     <select id="chance-hg" class="opt" onchange="calcBrevetChance()"><option value="1">Je suis perdu(e)</option><option value="2">J’ai beaucoup de difficultés</option><option value="3" selected>Je connais une partie du programme</option><option value="4">Je suis plutôt à l’aise</option><option value="5">Je maîtrise presque tout</option></select>
+    </label>
+    <label>Sciences
+     <select id="chance-sc" class="opt" onchange="calcBrevetChance()"><option value="1">Je suis perdu(e)</option><option value="2">J’ai beaucoup de difficultés</option><option value="3" selected>Ça dépend des thèmes</option><option value="4">Je suis plutôt à l’aise</option><option value="5">Je maîtrise presque tout</option></select>
+    </label>
+   </div>
+   <div style="margin-top:14px">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span id="chance-number" style="font-size:32px;font-weight:800;color:var(--ac)">57 %</span><b id="chance-label">Préparation à consolider</b></div>
+    <div class="bar" style="height:14px"><i id="chance-bar" style="width:57%"></i></div>
+    <p id="chance-advice" class="mu">Fais des exercices dans chaque matière, puis réévalue ton niveau.</p>
+   </div>
+   <script>
+   function calcBrevetChance(){
+    var ids=['chance-maths','chance-fr','chance-hg','chance-sc'];
+    var vals=ids.map(function(id){var el=document.getElementById(id);return el?Number(el.value):3;});
+    var avg=vals.reduce(function(a,b){return a+b;},0)/vals.length;
+    var pct=Math.round((avg-1)*23.75+5);
+    pct=Math.max(5,Math.min(100,pct));
+    var label,advice;
+    if(pct<35){label='Bases à reprendre';advice='Commence par les notions essentielles et demande de l’aide sur les chapitres difficiles.';}
+    else if(pct<55){label='Préparation à renforcer';advice='Révise régulièrement et entraîne-toi avec des exercices corrigés dans toutes les matières.';}
+    else if(pct<75){label='Préparation encourageante';advice='Tu avances bien : fais des sujets en temps limité et corrige tes erreurs.';}
+    else{label='Préparation solide selon ton autoévaluation';advice='Continue les sujets blancs et vérifie que tu sais justifier tes réponses sans aide.';}
+    document.getElementById('chance-number').textContent=pct+' %';
+    document.getElementById('chance-label').textContent=label;
+    document.getElementById('chance-bar').style.width=pct+'%';
+    document.getElementById('chance-advice').textContent=advice;
+   }
+   </script>
+  </div>
   <div class="cols">
    <div class="card" style="border:1px solid var(--bd)">
     <h3>⏱️ Partie 1 — Automatismes</h3>
@@ -454,7 +496,7 @@ return '<div class="card"><div class="big">'+x.i+'</div><h3>'+x.n+'</h3><small>'
 function buy(id){var x=SH.filter(function(y){return y.id==id})[0];if(!x)return;if(S.items.indexOf(id)>=0)return;if(!creatorOn){if(id==="onepiece-music"){if((S.pts||0)<1000000){alert("Il faut 1 000 000 points pour débloquer One Piece.");return}S.pts-=1000000;}else if(x.c){if((S.pts||0)<x.c){alert("Pas assez de points.");return}S.pts-=x.c;}}S.items.push(id);if(x.b)S.bonus=Math.max(S.bonus,x.b);if(x.t)S.eq.theme=id;if(x.g)S.eq.badge=x.i;save();render()}
 function playOnePieceGame(choice){if(S.items.indexOf("onepiece-music")<0)return;var treasure=Math.floor(Math.random()*3),el=$("opResult");if(choice===treasure){S.pts=(S.pts||0)+100;save();if(el)el.textContent="🏆 Trouvé ! Tu gagnes 100 points !";render()}else if(el){el.textContent="🌊 Pas de trésor dans ce coffre… réessaie !"}}
 function eqp(id){var x=SH.filter(function(y){return y.id==id})[0];if(x.t)S.eq.theme=S.eq.theme==id?"":id;if(x.g)S.eq.badge=S.eq.badge==x.i?"":x.i;save();render()}
-var VW=["hub","classement","progres","duel","boutique","banque","jour","erreurs","fiche"];
+var VW=["hub","classement","progres","duel","boutique","banque","jour","erreurs","fiche","brevet"];
 function go(){var h=location.hash.slice(1);if(/^duel-[A-Za-z0-9]{4,8}$/.test(h)){$("dcode").value=h.slice(5).toUpperCase();$("dcn").textContent=$("dcode").value;$("dban").style.display="block";h="duel"}if(/^ami-[A-Za-z0-9_-]{10,}$/.test(h)){try{INV=JSON.parse(decodeURIComponent(atob(h.slice(4).replace(/-/g,"+").replace(/_/g,"/"))));$("an").textContent=String(INV.n||"Un ami").replace(/[<>&"]/g,"").slice(0,16);$("aban").style.display="block"}catch(e){}h="duel"}if(VW.indexOf(h)<0||(h=="fiche"&&!FS.id))h="hub";document.querySelectorAll("section[data-v]").forEach(function(s){s.hidden=s.dataset.v.split(" ").indexOf(h)<0});document.querySelectorAll("header nav a,.tabbar a").forEach(function(a){a.classList.toggle("on",a.getAttribute("href")=="#"+(h=="erreurs"?"progres":h=="fiche"?"hub":h))});window.scrollTo(0,0)}
 window.addEventListener("hashchange",go);
 var AE=["🙂","😎","🤓","🦊","🐱","🐼","🦁","🐸","🚀","🎮","⚽","🦄"],AC=["#4f46e5","#ec4899","#f59e0b","#10b981","#06b6d4","#ef4444"];
