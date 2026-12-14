@@ -111,7 +111,7 @@ body{letter-spacing:.02em;word-spacing:.1em;line-height:1.7;font-size:17px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="bg" aria-hidden="true"></div>
-<header><b>révision</b><nav><a href="#hub">Le hub</a><a href="#classement">Classement</a><a href="#progres">Progrès</a><a href="#duel">Duel</a><a href="#boutique">Boutique</a><a href="#banque">Banque</a><a href="#jour">Question du jour</a></nav><a href="#banque" class="av" id="avh"></a><span class="chip" id="hp">🪙 0</span><button class="btn s" onclick="creatorLogin()">🔐 Mode créateur</button><button class="btn" onclick="start('mixte')">S’entraîner</button></header>
+<header><b>révision</b><nav><a href="#hub">Le hub</a><a href="#classement">Classement</a><a href="#progres">Progrès</a><a href="#duel">Duel</a><a href="#boutique">Boutique</a><a href="#banque">Banque</a><a href="#jour">Question du jour</a><a href="#brevet">📝 Entraînement brevet 2026</a></nav><a href="#banque" class="av" id="avh"></a><span class="chip" id="hp">🪙 0</span><button class="btn s" onclick="creatorLogin()">🔐 Mode créateur</button><button class="btn" onclick="start('mixte')">S’entraîner</button></header>
 <main>
 <section data-v="hub" id="cloud-account" style="margin:8px 0 18px">
  <div class="card" style="border:1px solid var(--bd)">
@@ -145,7 +145,7 @@ body{letter-spacing:.02em;word-spacing:.1em;line-height:1.7;font-size:17px}
 <div class="row" style="margin-top:12px"><button class="btn" onclick="saveCreatorFiche()">Enregistrer la fiche</button><button class="btn s" onclick="deleteCreatorFiche()">Supprimer la fiche sélectionnée</button></div><p id="creatorMsg" class="mu"></p><div id="creatorList" class="grid"></div></div></section>
 <section id="hub" data-v="hub"><div class="tag">Fiches de révision</div><h1>Choisis ta fiche</h1>
 <p class="mu">Ouvre une fiche, relis-la tranquillement, puis choisis un exercice pour vérifier ce que tu as retenu.</p>
-<p><span class="pill">Améliore tes notes !</span><span class="pill" id="ficheCount">11 fiches</span><span class="pill">8 à Exercices de 8 à 11 questions</span></p>
+<p><span class="pill">Améliore tes notes !</span><span class="pill" id="ficheCount">12 fiches</span><span class="pill">8 à Exercices de 8 à 11 questions</span></p>
 <div class="row" id="chips" style="margin:12px 0 0"></div><div class="grid" id="fiches"></div></section>
 
 <section data-v="hub"><div class="card" style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><div class="tag">Toutes les fiches</div><h2>Révision générale</h2><span class="mu">Un exercice de 10 questions qui pioche dans toutes les fiches à la fois.</span></div><button class="btn" onclick="start('mixte')">Lancer la révision générale</button></div></section>
@@ -172,6 +172,73 @@ body{letter-spacing:.02em;word-spacing:.1em;line-height:1.7;font-size:17px}
 <section id="classement" data-v="classement"><div class="tag">Classement</div><h2>Les meilleurs réviseurs</h2><div class="card" style="margin-bottom:14px"><div class="tag">🏆 Classement entre amis</div><div id="lb" style="margin-top:8px;overflow-x:auto"></div><div class="row"><button class="btn" onclick="copyCode()">📋 Copier mon code</button></div><p class="mu" style="margin:8px 0">Envoie ton code à tes amis, et colle leur code ici pour les ajouter. Pour mettre à jour un score, renvoie un nouveau code.</p><div class="row" style="margin:0"><input id="fc" placeholder="Code d’un ami" style="padding:9px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);min-width:0;flex:1"><button class="btn s" onclick="addFriend()">Ajouter</button></div><small id="fmsg"></small></div><h3 style="margin:18px 0 8px">Mes meilleures parties</h3>
 <div class="card"><table><thead><tr><th>Rang</th><th>Joueur</th><th>Points</th><th>Meilleur score</th><th>Niveau</th></tr></thead><tbody id="rank"></tbody></table>
 <p class="mu" style="margin-bottom:0">Tes 10 meilleures parties, publiées automatiquement.</p></div></section>
+
+
+
+
+<section id="brevet" data-v="hub">
+ <div class="card">
+  <div class="tag">📝 Entraînement • niveau brevet 2026</div>
+  <h2>S’entraîner comme au brevet</h2>
+  <p class="mu">Sujet original d’entraînement, inspiré du format de l’épreuve 2026 — ce n’est pas le sujet officiel. Fais une question à la fois et ouvre les aides si tu en as besoin.</p>
+  <div class="cols">
+   <div class="card" style="border:1px solid var(--bd)">
+    <h3>⏱️ Partie 1 — Automatismes</h3>
+    <p><b>20 minutes • 6 points • sans calculatrice</b></p>
+    <p>Écris seulement la réponse. Chaque question vaut 1 point.</p>
+    <ol style="line-height:1.9">
+     <li>Écris 0,35 sous forme de fraction simplifiée.</li>
+     <li>Calcule : −2,8 + 5,1.</li>
+     <li>Un sac contient 4 boules rouges et 6 bleues. Quelle est la probabilité de tirer une boule rouge ?</li>
+     <li>Un article à 60 € baisse de 15 %. Quel calcul donne le montant de la réduction ?</li>
+     <li>Résous : 3x + 7 = 22.</li>
+     <li>Un cycliste parcourt 36 km en 2 h. Quelle est sa vitesse moyenne en km/h ?</li>
+    </ol>
+    <button class="btn" type="button" onclick="document.getElementById('auto-corr').hidden=false">Afficher la correction</button>
+    <div id="auto-corr" hidden style="margin-top:12px;padding:12px;border-radius:12px;background:var(--ac2);line-height:1.9">
+     <b>Correction</b><ol><li>35/100 = <b>7/20</b>.</li><li><b>2,3</b>.</li><li>4/10 = <b>2/5</b>.</li><li>15/100 × 60 = <b>9 €</b>.</li><li>3x = 15, donc <b>x = 5</b>.</li><li>36 ÷ 2 = <b>18 km/h</b>.</li></ol>
+    </div>
+   </div>
+   <div class="card" style="border:1px solid var(--bd)">
+    <h3>📐 Partie 2 — Problèmes</h3>
+    <p><b>1 h 40 • 14 points • calculatrice autorisée</b></p>
+    <h4>Exercice 1 — Thalès (4 points)</h4>
+    <p>Dans le triangle ABC, D est sur [AB], E est sur [AC] et (DE) est parallèle à (BC). On sait que AD = 4 cm, AB = 10 cm et AC = 7,5 cm.</p>
+    <ol><li>Écris l’égalité de Thalès.</li><li>Calcule AE en justifiant.</li><li>Explique pourquoi on peut utiliser le théorème de Thalès.</li></ol>
+    <button class="btn s" type="button" onclick="document.getElementById('thal-corr').hidden=false">Voir l’aide et la correction</button>
+    <div id="thal-corr" hidden style="margin-top:12px;padding:12px;border-radius:12px;background:var(--ac2);line-height:1.8">
+     <b>Aide :</b> compare petit triangle / grand triangle, toujours dans le même ordre.<br>
+     <b>Correction :</b> AD/AB = AE/AC, donc 4/10 = AE/7,5. Ainsi AE = 7,5 × 4 ÷ 10 = <b>3 cm</b>. On utilise Thalès car A, D, B sont alignés, A, E, C sont alignés et (DE) ∥ (BC).
+    </div>
+    <h4>Exercice 2 — Pourcentage et argumentation (3 points)</h4>
+    <p>Un casque coûte 80 €. Le magasin annonce une réduction de 25 %.</p>
+    <ol><li>Calcule le montant de la réduction.</li><li>Calcule le prix après réduction.</li><li>Lina dit : « Le nouveau prix est 75 € car il suffit d’enlever 5 € ». Explique pourquoi elle a tort.</li></ol>
+    <button class="btn s" type="button" onclick="document.getElementById('pour-corr').hidden=false">Voir la correction</button>
+    <div id="pour-corr" hidden style="margin-top:12px;padding:12px;border-radius:12px;background:var(--ac2);line-height:1.8">
+     25 % de 80 = 0,25 × 80 = <b>20 €</b>. Le prix final est 80 − 20 = <b>60 €</b>. Lina confond 25 % avec 5 € : la réduction représente un quart de 80 €, soit 20 €.
+    </div>
+   </div>
+  </div>
+  <div class="card" style="border:1px solid var(--bd);margin-top:14px">
+   <div class="tag">✍️ Français • sujet de rédaction et argumentation</div>
+   <h3>Sujet : faut-il limiter le téléphone au collège ?</h3>
+   <p><b>Consigne :</b> Dans un texte organisé d’environ 20 à 30 lignes, défends ton opinion. Tu peux être pour, contre, ou proposer une solution équilibrée. Donne au moins deux arguments, un exemple précis et une conclusion.</p>
+   <h4>🪜 Plan facile à suivre</h4>
+   <ol style="line-height:1.9">
+    <li><b>Introduction :</b> présente le sujet et donne ton avis.</li>
+    <li><b>Argument 1 :</b> explique une première raison, puis donne un exemple.</li>
+    <li><b>Argument 2 :</b> ajoute une autre raison ou présente l’avis opposé et réponds-y.</li>
+    <li><b>Conclusion :</b> résume ton avis en une ou deux phrases.</li>
+   </ol>
+   <p><b>Mots pour relier les idées :</b> d’abord, ensuite, en effet, par exemple, cependant, donc, pour conclure.</p>
+   <label for="redaction-brevet"><b>Mon brouillon</b></label>
+   <textarea id="redaction-brevet" rows="8" placeholder="À mon avis, ... D’abord, ... Par exemple, ... Ensuite, ... Pour conclure, ..." style="display:block;width:100%;margin-top:8px;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx)"></textarea>
+   <p class="mu">Astuce dys/TDAH : écris une idée par paragraphe, utilise le plan étape par étape et relis une seule chose à la fois (idées, ponctuation, orthographe).</p>
+  </div>
+  <p class="mu" style="font-size:13px">Niveau visé : fin de 3e, d’après la structure de l’épreuve de mathématiques du brevet 2026 (automatismes puis problèmes avec justification). Les exercices ci-dessus sont créés pour s’entraîner.</p>
+ </div>
+</section>
+
 </main>
 <footer>© 2026 révision — Fiches et exercices d’entraînement.</footer>
 
@@ -181,7 +248,16 @@ body{letter-spacing:.02em;word-spacing:.1em;line-height:1.7;font-size:17px}
 
 <script>
 var BASE="https://files.cdn-files-a.com/uploads/12704376/";
-var F=[{id:"atome",t:"Atome composition",m:"Physique-chimie · Fiche intégrée · 5 min",f:"",q:[["Quelle particule a une charge négative ?", ["Proton", "Neutron", "Électron"], 2, "L’électron porte une charge négative ➖."], ["Où se trouvent les protons ?", ["Dans le noyau", "Autour du noyau", "Nulle part"], 0, "Protons et neutrons forment le noyau."], ["Un atome est…", ["chargé positivement", "électriquement neutre", "chargé négativement"], 1, "Il a autant de protons ➕ que d’électrons ➖."], ["Z représente…", ["le nombre de neutrons", "le nombre de protons", "la masse de l’atome"], 1, "Z est le numéro atomique : le nombre de protons."], ["Le carbone ¹²₆C a combien de neutrons ?", ["6", "12", "18"], 0, "A − Z = 12 − 6 = 6."], ["Un atome neutre a Z = 8. Combien d’électrons a-t-il ?", ["4", "16", "8"], 2, "Autant d’électrons que de protons : 8."], ["Où est concentrée presque toute la masse de l’atome ?", ["Dans le noyau", "Dans les électrons", "Dans le vide"], 0, "Les électrons sont très légers."], ["L’atome est surtout fait de…", ["matière très dense", "vide", "protons"], 1, "Le noyau est minuscule : l’atome est lacunaire."]]},{id:"pythagore",t:"Théorème de Pythagore",m:"Mathématiques · Fiche intégrée · 5 min",f:"",q:[["L’hypoténuse est…", ["le côté le plus court", "le côté opposé à l’angle droit", "un côté de l’angle droit"], 1, "C’est le plus grand côté, en face de l’angle droit."], ["Quelle égalité est correcte (c = hypoténuse) ?", ["a + b = c", "a² − b² = c²", "a² + b² = c²"], 2, "On additionne les carrés des côtés de l’angle droit."], ["Côtés de l’angle droit : 3 et 4. L’hypoténuse mesure…", ["5", "7", "6"], 0, "9 + 16 = 25, et √25 = 5."], ["Côtés de l’angle droit : 5 et 12. L’hypoténuse mesure…", ["17", "13", "15"], 1, "25 + 144 = 169, et √169 = 13."], ["Hypoténuse 10, un côté 6. L’autre côté mesure…", ["4", "8", "12"], 1, "100 − 36 = 64, et √64 = 8."], ["Pour calculer l’hypoténuse, on…", ["soustrait les carrés", "additionne les carrés", "multiplie les côtés"], 1, "On additionne les carrés, puis on prend la racine."], ["Un triangle de côtés 6, 8 et 10 est…", ["rectangle", "pas rectangle", "impossible"], 0, "6² + 8² = 100 = 10²."], ["Un triangle de côtés 4, 5 et 7 est…", ["rectangle", "pas rectangle", "équilatéral"], 1, "16 + 25 = 41, mais 7² = 49."]]},{id:"urss",t:"URSS, Allemagne nazie et France",m:"Histoire · Fiche intégrée · 5 min",f:"",q:[["En quelle année Hitler devient-il chancelier ?", ["1929", "1933", "1939"], 1, "Le 30 janvier 1933."], ["Qui dirige l’URSS à partir de la fin des années 1920 ?", ["Lénine", "Hitler", "Staline"], 2, "Staline dirige l’URSS jusqu’en 1953."], ["Le Goulag, c’est…", ["un parti politique", "un système de camps de travail forcé", "un plan économique"], 1, "Les opposants y sont envoyés."], ["Une caractéristique d’un régime totalitaire :", ["plusieurs partis libres", "un parti unique et la propagande", "des élections libres"], 1, "Chef, parti unique, propagande et terreur."], ["Les lois de Nuremberg (1935) visent…", ["les Juifs, qui perdent des droits", "les ouvriers", "les étudiants"], 0, "Elles sont antisémites."], ["Qui dirige le gouvernement du Front populaire en 1936 ?", ["Pétain", "Léon Blum", "Staline"], 1, "Léon Blum."], ["Le Front populaire a donné aux ouvriers…", ["des congés payés", "la retraite à 50 ans", "un parti unique"], 0, "Deux semaines de congés payés, et la semaine de 40 heures."], ["Qui dirige le régime de Vichy ?", ["Blum", "Pétain", "Hitler"], 1, "Le maréchal Pétain, à partir de 1940."], ["Le pacte germano-soviétique est signé en…", ["1939", "1936", "1941"], 0, "En août 1939."]]},{id:"seconde-guerre",t:"La Seconde Guerre mondiale",m:"Histoire · Fiche intégrée · 5 min",f:"",q:[
+var F=[{id:"atome",t:"Atome composition",m:"Physique-chimie · Fiche intégrée · 5 min",f:"",q:[["Quelle particule a une charge négative ?", ["Proton", "Neutron", "Électron"], 2, "L’électron porte une charge négative ➖."], ["Où se trouvent les protons ?", ["Dans le noyau", "Autour du noyau", "Nulle part"], 0, "Protons et neutrons forment le noyau."], ["Un atome est…", ["chargé positivement", "électriquement neutre", "chargé négativement"], 1, "Il a autant de protons ➕ que d’électrons ➖."], ["Z représente…", ["le nombre de neutrons", "le nombre de protons", "la masse de l’atome"], 1, "Z est le numéro atomique : le nombre de protons."], ["Le carbone ¹²₆C a combien de neutrons ?", ["6", "12", "18"], 0, "A − Z = 12 − 6 = 6."], ["Un atome neutre a Z = 8. Combien d’électrons a-t-il ?", ["4", "16", "8"], 2, "Autant d’électrons que de protons : 8."], ["Où est concentrée presque toute la masse de l’atome ?", ["Dans le noyau", "Dans les électrons", "Dans le vide"], 0, "Les électrons sont très légers."], ["L’atome est surtout fait de…", ["matière très dense", "vide", "protons"], 1, "Le noyau est minuscule : l’atome est lacunaire."]]},{id:"pythagore",t:"Théorème de Pythagore",m:"Mathématiques · Fiche intégrée · 5 min",f:"",q:[["L’hypoténuse est…", ["le côté le plus court", "le côté opposé à l’angle droit", "un côté de l’angle droit"], 1, "C’est le plus grand côté, en face de l’angle droit."], ["Quelle égalité est correcte (c = hypoténuse) ?", ["a + b = c", "a² − b² = c²", "a² + b² = c²"], 2, "On additionne les carrés des côtés de l’angle droit."], ["Côtés de l’angle droit : 3 et 4. L’hypoténuse mesure…", ["5", "7", "6"], 0, "9 + 16 = 25, et √25 = 5."], ["Côtés de l’angle droit : 5 et 12. L’hypoténuse mesure…", ["17", "13", "15"], 1, "25 + 144 = 169, et √169 = 13."], ["Hypoténuse 10, un côté 6. L’autre côté mesure…", ["4", "8", "12"], 1, "100 − 36 = 64, et √64 = 8."], ["Pour calculer l’hypoténuse, on…", ["soustrait les carrés", "additionne les carrés", "multiplie les côtés"], 1, "On additionne les carrés, puis on prend la racine."], ["Un triangle de côtés 6, 8 et 10 est…", ["rectangle", "pas rectangle", "impossible"], 0, "6² + 8² = 100 = 10²."], ["Un triangle de côtés 4, 5 et 7 est…", ["rectangle", "pas rectangle", "équilatéral"], 1, "16 + 25 = 41, mais 7² = 49."]]},{id:"thales",t:"Théorème de Thalès",m:"Mathématiques · Fiche intégrée · 5 min",f:"",q:[
+["À quelle condition utilise-t-on le théorème de Thalès ?",["Quand deux droites sont parallèles et les points alignés","Dans tous les triangles","Seulement avec un angle droit"],0,"Il faut des points alignés sur deux côtés et une paire de droites parallèles."],
+["Si DE est parallèle à BC, quelle égalité est correcte ?",["AD/AE = AB/AC","AD/AB = AE/AC","AD/AB = AC/AE"],1,"On compare petit triangle / grand triangle dans le même ordre."],
+["AD = 3 cm, AB = 9 cm et AC = 12 cm. AE vaut…",["4 cm","6 cm","9 cm"],0,"3/9 = AE/12, donc AE = 12 × 3 ÷ 9 = 4 cm."],
+["Dans la configuration de Thalès, D se trouve sur…",["le côté AB","le côté BC","en dehors du triangle obligatoirement"],0,"D est sur [AB] et E est sur [AC]."],
+["AD = 4, AB = 10, AC = 15. Quelle est la longueur AE ?",["5 cm","6 cm","8 cm"],1,"4/10 = AE/15, donc AE = 15 × 4 ÷ 10 = 6 cm."],
+["Que signifie DE ∥ BC ?",["DE est perpendiculaire à BC","DE est parallèle à BC","DE est plus longue que BC"],1,"Le symbole ∥ signifie « parallèle »."],
+["AD/AB = 2/5 et AC = 20 cm. AE mesure…",["8 cm","10 cm","12 cm"],0,"AE/20 = 2/5, donc AE = 20 × 2 ÷ 5 = 8 cm."],
+["Pour bien appliquer Thalès, les longueurs doivent être…",["mélangées dans n’importe quel ordre","dans le même ordre de correspondance","toutes égales"],1,"Garde toujours petit triangle / grand triangle."]
+]},{id:"urss",t:"URSS, Allemagne nazie et France",m:"Histoire · Fiche intégrée · 5 min",f:"",q:[["En quelle année Hitler devient-il chancelier ?", ["1929", "1933", "1939"], 1, "Le 30 janvier 1933."], ["Qui dirige l’URSS à partir de la fin des années 1920 ?", ["Lénine", "Hitler", "Staline"], 2, "Staline dirige l’URSS jusqu’en 1953."], ["Le Goulag, c’est…", ["un parti politique", "un système de camps de travail forcé", "un plan économique"], 1, "Les opposants y sont envoyés."], ["Une caractéristique d’un régime totalitaire :", ["plusieurs partis libres", "un parti unique et la propagande", "des élections libres"], 1, "Chef, parti unique, propagande et terreur."], ["Les lois de Nuremberg (1935) visent…", ["les Juifs, qui perdent des droits", "les ouvriers", "les étudiants"], 0, "Elles sont antisémites."], ["Qui dirige le gouvernement du Front populaire en 1936 ?", ["Pétain", "Léon Blum", "Staline"], 1, "Léon Blum."], ["Le Front populaire a donné aux ouvriers…", ["des congés payés", "la retraite à 50 ans", "un parti unique"], 0, "Deux semaines de congés payés, et la semaine de 40 heures."], ["Qui dirige le régime de Vichy ?", ["Blum", "Pétain", "Hitler"], 1, "Le maréchal Pétain, à partir de 1940."], ["Le pacte germano-soviétique est signé en…", ["1939", "1936", "1941"], 0, "En août 1939."]]},{id:"seconde-guerre",t:"La Seconde Guerre mondiale",m:"Histoire · Fiche intégrée · 5 min",f:"",q:[
 ["La Seconde Guerre mondiale a lieu de…",["1914 à 1918","1939 à 1945","1945 à 1950"],1,"Elle commence en 1939 et se termine en 1945."],
 ["Quels pays font partie de l’Axe au début de la guerre ?",["Allemagne, Italie et Japon","France, Royaume-Uni et URSS","États-Unis, France et Chine"],0,"Les principales puissances de l’Axe sont l’Allemagne, l’Italie et le Japon."],
 ["Le 8 mai 1945 correspond…",["au début de la guerre","à la fin de la guerre en Europe","au débarquement en Normandie"],1,"Le 8 mai 1945 marque la capitulation allemande en Europe."],
@@ -523,6 +599,16 @@ FC["svt-cellule"]={t:"La cellule : unité du vivant",ic:"🔬",s:[OB("la cellule
 FC["svt-ecosystemes"]={t:"Écosystèmes et chaînes alimentaires",ic:"🌱",s:[OB("les écosystèmes et les chaînes alimentaires",12),{e:"🌳",t:"Définir un écosystème",h:"<p>Un écosystème associe un <b>milieu de vie</b> (biotope) et les êtres vivants qui l’occupent (biocénose), avec leurs interactions.</p>"},{e:"☀️",t:"Les producteurs",h:"<p>Les plantes vertes sont des producteurs : elles fabriquent de la matière organique grâce à la photosynthèse, en utilisant notamment l’énergie lumineuse.</p>"},{e:"🐇",t:"Consommateurs",h:"<p>Les herbivores mangent des végétaux. Les carnivores mangent d’autres animaux. Les omnivores peuvent manger les deux.</p>"},{e:"🍂",t:"Décomposeurs",h:"<p>Les décomposeurs transforment la matière morte et contribuent au recyclage des éléments dans le milieu.</p>"},{e:"🔗",t:"Chaînes et réseaux alimentaires",h:"<p>Une chaîne alimentaire représente des relations alimentaires. La flèche va de l’organisme mangé vers celui qui le mange. Plusieurs chaînes reliées forment un réseau alimentaire.</p>"},{e:"🌍",t:"Protéger l’équilibre",h:"<p>La disparition d’une espèce peut perturber plusieurs autres espèces. Préserver les habitats et limiter les pollutions aide à protéger la biodiversité.</p>"},RS("Un écosystème réunit un milieu et les êtres vivants qui y vivent.","Les producteurs, consommateurs et décomposeurs ont des rôles différents.","Les chaînes alimentaires sont reliées en réseaux ; les espèces dépendent les unes des autres.")]};
 FC["esp-description-image"]={t:"Describir una imagen",ic:"🇪🇸",s:[OB("décrire une image en espagnol",12),{e:"🖼️",t:"Commencer la description",h:"<p>Tu peux commencer par <b>En la imagen…</b> (« Sur l’image… »), puis dire ce que tu vois avec <b>hay</b> (« il y a »).</p>"},{e:"📍",t:"Situer les éléments",h:"<p><b>A la izquierda</b> : à gauche. <b>A la derecha</b> : à droite. <b>En el centro</b> : au centre. <b>En primer plano</b> : au premier plan. <b>Al fondo</b> : au fond.</p>"},{e:"👥",t:"Décrire les personnes",h:"<p>Utilise des mots simples : <b>un hombre</b> (un homme), <b>una mujer</b> (une femme), <b>un niño</b> (un enfant), <b>personas</b> (des personnes).</p>"},{e:"👕",t:"Vêtements et actions",h:"<p><b>Llevan…</b> permet de parler des vêtements portés. Pour décrire une action, utilise un verbe adapté et vérifie la personne.</p>"},{e:"🙂",t:"Donner une impression",h:"<p><b>Parece feliz</b> : il/elle semble heureux(se). <b>Creo que…</b> : je pense que… Tu peux formuler une hypothèse simple sur la scène.</p>"},{e:"✍️",t:"Exemple de description",h:"<p><b>En la imagen hay dos personas. A la izquierda hay un hombre. En el centro, una mujer parece feliz. Al fondo vemos una casa.</b></p><p>Décris d’abord ce qui est visible, situe les éléments, puis donne ton impression.</p>"},RS("Commence par « En la imagen… » et utilise « hay » pour dire « il y a ».","Situe les éléments avec « a la izquierda », « a la derecha », « en el centro » et « al fondo ».","Utilise des phrases courtes pour décrire les personnes, leurs vêtements et l’ambiance.")]};
 
+FC["thales"]={t:"Théorème de Thalès",ic:"📐",s:[
+OB("utiliser le théorème de Thalès",7),
+{e:"🧠",t:"À quoi sert Thalès ?",h:"<p>Thalès aide à <b>calculer une longueur manquante</b> dans une figure avec des droites parallèles.</p><p>Imagine un grand triangle et un petit triangle à l’intérieur.</p>"},
+{e:"👀",t:"La figure à reconnaître",h:"<svg viewBox='0 0 320 220' role='img' aria-label='Triangle ABC avec DE parallèle à BC' style='display:block;width:100%;max-width:340px;margin:auto;background:#fff;border-radius:12px'><path d='M160 18 L42 196 L278 196 Z' fill='none' stroke='#2563eb' stroke-width='3'/><path d='M94 96 L226 96' stroke='#dc2626' stroke-width='4'/><g font-size='14' font-weight='700' fill='#111827'><text x='153' y='14'>A</text><text x='25' y='214'>B</text><text x='282' y='214'>C</text><text x='75' y='91'>D</text><text x='230' y='91'>E</text></g><text x='160' y='83' text-anchor='middle' font-size='12' fill='#b91c1c'>DE ∥ BC</text></svg><p>D est sur [AB], E est sur [AC] et <b>(DE) est parallèle à (BC)</b>.</p>"},
+{e:"🪜",t:"La formule",h:bx("<p style='text-align:center;font-size:20px'><b>AD / AB = AE / AC = DE / BC</b></p><p>Petit triangle ÷ grand triangle. Garde toujours les longueurs dans le même ordre.</p>")},
+{e:"✏️",t:"Exemple guidé",h:"<p>AD = 4 cm, AB = 10 cm et AC = 15 cm. On cherche AE.</p><ol><li>Les droites sont parallèles : on peut utiliser Thalès.</li><li>On écrit : <b>AD / AB = AE / AC</b>.</li><li>On remplace : <b>4 / 10 = AE / 15</b>.</li><li>Donc AE = 15 × 4 ÷ 10 = <b>6 cm</b>.</li></ol>"},
+{e:"⚠️",t:"Les 3 erreurs à éviter",h:"<ul><li>Oublier de vérifier le parallélisme.</li><li>Mélanger les longueurs du petit et du grand triangle.</li><li>Oublier l’unité : cm, m…</li></ul>"},
+{e:"✅",t:"Ma checklist",h:"<p>☐ Je vérifie les alignements.</p><p>☐ Je vérifie que les droites sont parallèles.</p><p>☐ J’écris les fractions dans le même ordre.</p><p>☐ Je remplace par les nombres et je calcule.</p><p>☐ J’écris la réponse avec son unité.</p>"},
+RS("Thalès sert à trouver une longueur.","Il faut des points alignés et des droites parallèles.","Compare les longueurs correspondantes dans le même ordre.")
+]};
 function dots(n,c){var h="",i;for(i=0;i<n;i++)h+="<span class='dt' style='background:"+c+"'></span>";return h}
 var P="#dc2626",N="#2563eb";
 function bx(h){return "<div class='box'>"+h+"</div>"}
